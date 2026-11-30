@@ -6,7 +6,7 @@ import { SellerListing } from '@/components/store/seller-listing';
 
 export default function SellersPage() {
   useEffect(() => {
-    document.title = 'Sellers | Pigeon Nest';
+    document.title = 'Sellers | The Pigeon Market';
   }, []);
 
   return (

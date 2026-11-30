@@ -1,4 +1,4 @@
-# Pigeon Nest Seller App
+# The Pigeon Market Seller App
 
 Flutter app for sellers (Android and iOS). It talks to the same server as the seller website, under `/v1/api/seller`.
 

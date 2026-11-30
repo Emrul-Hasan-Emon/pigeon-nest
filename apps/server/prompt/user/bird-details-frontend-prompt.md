@@ -17,7 +17,7 @@ server is done and tested.
 From `product.bird`: breed, bloodline, bloodline note, vaccination note, health note,
 race record. One section, a row per fact, hide a row that is `null`, hide the
 section when every field is `null`. Label it "Details from the seller" so buyers know
-nobody at Pigeon Nest checked it.
+nobody at The Pigeon Market checked it.
 
 ### 2. The chosen option
 

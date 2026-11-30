@@ -21,7 +21,7 @@ export function AboutBird({ bird }: { bird?: ProductBird }) {
   return (
     <section className="mt-6 border-t border-st-line pt-4" aria-labelledby="about-bird-title">
       <h2 id="about-bird-title" className="font-display text-lg font-semibold text-st-ink">Bird details</h2>
-      <p className="mt-0.5 text-xs text-st-slate">Details from the seller. Pigeon Nest has not checked them.</p>
+      <p className="mt-0.5 text-xs text-st-slate">Details from the seller. The Pigeon Market has not checked them.</p>
       <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
         <Row label="Breed">{bird.breed}</Row>
         <Row label="Bloodline">{bird.bloodline}</Row>

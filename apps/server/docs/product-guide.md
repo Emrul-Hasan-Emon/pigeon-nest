@@ -1,6 +1,6 @@
-# Pigeon Nest: Product Guide
+# The Pigeon Market: Product Guide
 
-This guide explains everything about **products** in Pigeon Nest, in plain
+This guide explains everything about **products** in The Pigeon Market, in plain
 English. You do not need to be a programmer to read it. It covers what a
 product is, who can create and change one, what the different states mean,
 what happens in every situation, and where to click in the admin and seller
@@ -39,7 +39,7 @@ If you only have two minutes, read sections 1, 3 and 4.
 
 ## 1. The big picture
 
-Pigeon Nest is a **marketplace**: many different sellers sell their own pigeons
+The Pigeon Market is a **marketplace**: many different sellers sell their own pigeons
 and pigeon supplies in one shop. Every item for sale is a **product**, and
 every product belongs to exactly **one seller**.
 
@@ -172,7 +172,7 @@ Covered in section 12.
 
 ### 3.5 Bird details (breed, ring number, parents and more)
 
-Pigeon Nest sells pigeons, and a pigeon buyer wants to know the bird, not just
+The Pigeon Market sells pigeons, and a pigeon buyer wants to know the bird, not just
 the price. These facts are all **optional**. A seller who leaves them empty
 loses nothing; buyers simply see "not given".
 
@@ -525,7 +525,7 @@ disabled until something is typed.
 
 ## 10. The status history (the audit log)
 
-Pigeon Nest keeps a **permanent diary** of every change to a product's Status
+The Pigeon Market keeps a **permanent diary** of every change to a product's Status
 or Activity. Nothing is ever edited or removed from this diary (it is
 "append only").
 

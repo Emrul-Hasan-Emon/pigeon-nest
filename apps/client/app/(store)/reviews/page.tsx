@@ -6,7 +6,7 @@ import { Breadcrumb, Container } from '@/components/store/page-parts';
 
 export default function ReviewsPage() {
   useEffect(() => {
-    document.title = 'Your reviews | Pigeon Nest';
+    document.title = 'Your reviews | The Pigeon Market';
   }, []);
 
   return (

@@ -6,7 +6,7 @@ import { Breadcrumb, Container } from '@/components/store/page-parts';
 
 export default function ProposalsPage() {
   useEffect(() => {
-    document.title = 'Your offers | Pigeon Nest';
+    document.title = 'Your offers | The Pigeon Market';
   }, []);
 
   return (

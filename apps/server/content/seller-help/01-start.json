@@ -9,8 +9,8 @@
   "sections": [
     {
       "id": "what",
-      "title": "How Pigeon Nest works for a seller",
-      "intro": "Pigeon Nest is a marketplace for pigeons and pigeon items. You put your birds on the website. Buyers find them, order them, and pay you directly. You pack and send the order, and you pay the marketplace a small fee (the system commission) for each sale.",
+      "title": "How The Pigeon Market works for a seller",
+      "intro": "The Pigeon Market is a marketplace for pigeons and pigeon items. You put your birds on the website. Buyers find them, order them, and pay you directly. You pack and send the order, and you pay the marketplace a small fee (the system commission) for each sale.",
       "blocks": [
         {
           "type": "steps",

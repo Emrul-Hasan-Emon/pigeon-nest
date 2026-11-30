@@ -167,7 +167,7 @@ export function SellerSidebar({ active: given }: { active?: NavKey }) {
           <Bird className="h-5 w-5" strokeWidth={2} />
         </span>
         <span className="leading-tight">
-          <span className="block font-[family-name:var(--font-serif)] text-lg font-semibold tracking-tight">Pigeon Nest</span>
+          <span className="block font-[family-name:var(--font-serif)] text-lg font-semibold tracking-tight">The Pigeon Market</span>
           <span className="block text-xs text-topbar-foreground/55">Seller portal</span>
         </span>
       </div>

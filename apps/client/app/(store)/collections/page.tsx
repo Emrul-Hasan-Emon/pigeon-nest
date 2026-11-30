@@ -83,7 +83,7 @@ function CollectionList() {
 
 export default function CollectionsPage() {
   useEffect(() => {
-    document.title = 'Collections | Pigeon Nest';
+    document.title = 'Collections | The Pigeon Market';
   }, []);
 
   return (

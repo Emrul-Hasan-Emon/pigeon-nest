@@ -70,7 +70,7 @@ export function StatementView({ role, sellerId }: { role: 'seller' | 'admin'; se
             <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-neutral-900 pb-4">
               <div>
                 <p className="text-2xl font-bold">{data.seller.name}</p>
-                <p className="text-sm text-neutral-600">Seller on Pigeon Nest{data.seller.phone ? ` · ${data.seller.phone}` : ''}</p>
+                <p className="text-sm text-neutral-600">Seller on The Pigeon Market{data.seller.phone ? ` · ${data.seller.phone}` : ''}</p>
               </div>
               <div className="text-right">
                 <p className="text-3xl font-bold uppercase tracking-wide">Statement</p>

@@ -28,7 +28,7 @@ class _SellerAppState extends ConsumerState<SellerApp> {
       if (next.status == AuthStatus.signedIn && prev?.status != AuthStatus.signedIn) ref.read(pushServiceProvider).registerWithServer();
     });
     return MaterialApp.router(
-      title: 'Pigeon Nest Seller',
+      title: 'The Pigeon Market Seller',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       routerConfig: ref.watch(routerProvider),

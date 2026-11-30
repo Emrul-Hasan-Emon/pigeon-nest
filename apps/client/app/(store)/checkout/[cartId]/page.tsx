@@ -8,7 +8,7 @@ import { CheckoutForm } from '@/components/store/checkout-form';
 export default function CheckoutPage() {
   const params = useParams<{ cartId: string }>();
   useEffect(() => {
-    document.title = 'Checkout | Pigeon Nest';
+    document.title = 'Checkout | The Pigeon Market';
   }, []);
   return (
     <Container>

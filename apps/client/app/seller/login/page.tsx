@@ -43,7 +43,7 @@ export default function SellerLoginPage() {
           <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-sheen-a to-sheen-b text-white shadow-[0_6px_20px_-6px_rgb(122_91_208/0.8)]">
             <Bird className="h-5 w-5" strokeWidth={2} />
           </span>
-          <span className="font-[family-name:var(--font-serif)] text-xl font-semibold tracking-tight">Pigeon Nest</span>
+          <span className="font-[family-name:var(--font-serif)] text-xl font-semibold tracking-tight">The Pigeon Market</span>
         </span>
         <div className="relative">
           <h2 className="font-[family-name:var(--font-serif)] text-5xl font-medium leading-[1.08] tracking-tight">
@@ -55,7 +55,7 @@ export default function SellerLoginPage() {
             <li className="flex items-center gap-3"><Coins aria-hidden="true" className="h-5 w-5 text-signal" /> Know exactly what you earn</li>
           </ul>
         </div>
-        <span className="relative text-sm text-topbar-foreground/45">&copy; {new Date().getFullYear()} Pigeon Nest</span>
+        <span className="relative text-sm text-topbar-foreground/45">&copy; {new Date().getFullYear()} The Pigeon Market</span>
       </div>
 
       <div className="flex w-full items-center justify-center p-8 md:w-1/2">

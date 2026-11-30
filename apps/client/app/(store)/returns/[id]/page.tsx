@@ -13,7 +13,7 @@ function Content() {
 
 export default function ReturnPage() {
   useEffect(() => {
-    document.title = 'Your return | Pigeon Nest';
+    document.title = 'Your return | The Pigeon Market';
   }, []);
   return (
     <Container className="max-w-4xl">

@@ -49,7 +49,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                   ? Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('Pigeon Nest'),
+                        const Text('The Pigeon Market'),
                         const SizedBox(width: 6),
                         Container(width: 5, height: 5, decoration: const BoxDecoration(color: AppTheme.brass, shape: BoxShape.circle)),
                       ],

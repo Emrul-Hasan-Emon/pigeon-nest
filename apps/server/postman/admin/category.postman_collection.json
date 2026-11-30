@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Pigeon Nest - Admin Category",
+    "name": "The Pigeon Market - Admin Category",
     "description": "Admin Category Management endpoints. Requires {{adminToken}} (admin bearer JWT) and {{baseUrl}} (e.g. http://localhost:3000/api/v1).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

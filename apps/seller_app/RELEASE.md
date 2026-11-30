@@ -6,7 +6,7 @@ What is ready, and what only you can do (it needs your accounts).
 
 | Thing | Where |
 |---|---|
-| App name "Pigeon Nest Seller" | `android/app/src/main/AndroidManifest.xml`, `ios/Runner/Info.plist` |
+| App name "The Pigeon Market Seller" | `android/app/src/main/AndroidManifest.xml`, `ios/Runner/Info.plist` |
 | Icon and splash (a placeholder bird) | `assets/brand/`; replace the three files, then `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create` |
 | Release signing for Android | `android/app/build.gradle.kts` reads `android/key.properties` |
 | Checks and builds on every change | `.github/workflows/seller-app.yml` |

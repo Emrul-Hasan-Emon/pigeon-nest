@@ -1,4 +1,4 @@
-/// The app's one money formatter. Pigeon Nest only handles USD for now
+/// The app's one money formatter. The Pigeon Market only handles USD for now
 /// (root `rules.md` rule 9) — when another currency is added, this is the
 /// only place that needs to change.
 String formatUsd(num amount) {

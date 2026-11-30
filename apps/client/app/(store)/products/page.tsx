@@ -6,7 +6,7 @@ import { ProductListing } from '@/components/store/product-listing';
 
 export default function ProductsPage() {
   useEffect(() => {
-    document.title = 'All products | Pigeon Nest';
+    document.title = 'All products | The Pigeon Market';
   }, []);
 
   return (

@@ -18,7 +18,7 @@ export default function TrackOrderPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    document.title = 'Track an order | Pigeon Nest';
+    document.title = 'Track an order | The Pigeon Market';
   }, []);
 
   async function submit(e: React.FormEvent) {

@@ -58,7 +58,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Pigeon Nest', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    Text('The Pigeon Market', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
                     Text('Sign in to your shop', style: theme.textTheme.titleMedium),
                     const SizedBox(height: 32),

@@ -30,7 +30,7 @@ export function ReturnStateBadge({ status }: { status: ReturnStatus }) {
 
 function by(h: ReturnHistoryEntry) {
   if (h.by.type === 'seller') return `Seller ${h.by.name ?? ''}`.trim();
-  if (h.by.type === 'admin') return 'Pigeon Nest support';
+  if (h.by.type === 'admin') return 'The Pigeon Market support';
   return 'You';
 }
 

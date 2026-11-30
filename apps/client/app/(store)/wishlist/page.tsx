@@ -6,7 +6,7 @@ import { Breadcrumb, Container } from '@/components/store/page-parts';
 
 export default function WishlistPage() {
   useEffect(() => {
-    document.title = 'Your wishlist | Pigeon Nest';
+    document.title = 'Your wishlist | The Pigeon Market';
   }, []);
 
   return (

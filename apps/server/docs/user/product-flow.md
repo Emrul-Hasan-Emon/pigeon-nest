@@ -19,7 +19,7 @@ What to show
 - When the buyer picks an option, that option's ring number, age (worked out
   from `hatchDate`), vaccination and the parents' photos.
 - Say "not given" for anything `null`. Label the section as the seller's own
-  details; nobody at Pigeon Nest has checked them.
+  details; nobody at The Pigeon Market has checked them.
 
 After buying
 ------------

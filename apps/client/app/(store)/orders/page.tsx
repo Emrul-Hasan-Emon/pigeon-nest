@@ -22,7 +22,7 @@ export default function MyOrdersPage() {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    document.title = 'Your orders | Pigeon Nest';
+    document.title = 'Your orders | The Pigeon Market';
   }, []);
 
   useEffect(() => {

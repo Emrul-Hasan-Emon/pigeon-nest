@@ -1,4 +1,4 @@
-# Pigeon Nest
+# The Pigeon Market
 
 Multi-vendor ecommerce platform for buying and selling pigeons.
 

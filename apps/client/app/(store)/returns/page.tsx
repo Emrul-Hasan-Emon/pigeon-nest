@@ -6,7 +6,7 @@ import { Breadcrumb, Container } from '@/components/store/page-parts';
 
 export default function ReturnsPage() {
   useEffect(() => {
-    document.title = 'Your returns | Pigeon Nest';
+    document.title = 'Your returns | The Pigeon Market';
   }, []);
   return (
     <Container className="max-w-4xl">

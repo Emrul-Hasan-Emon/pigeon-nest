@@ -33,7 +33,7 @@ class OrderDetailScreen extends ConsumerWidget {
         title: Text(data.value?.row.orderNumber ?? 'Order'),
         actions: [
           if (data.value != null)
-            IconButton(tooltip: 'Invoice', icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: () => shareInvoice(context, data.value!, shopName: ref.read(authProvider).shopName ?? 'Pigeon Nest')),
+            IconButton(tooltip: 'Invoice', icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: () => shareInvoice(context, data.value!, shopName: ref.read(authProvider).shopName ?? 'The Pigeon Market')),
         ],
       ),
       body: data.when(

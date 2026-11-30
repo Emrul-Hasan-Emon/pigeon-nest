@@ -7,6 +7,6 @@ void main() {
   testWidgets('App boots to the home shell', (tester) async {
     await tester.pumpWidget(const ProviderScope(child: BuyerApp()));
     await tester.pump();
-    expect(find.text('Pigeon Nest'), findsOneWidget);
+    expect(find.text('The Pigeon Market'), findsOneWidget);
   });
 }

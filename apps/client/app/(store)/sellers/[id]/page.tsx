@@ -30,7 +30,7 @@ export default function SellerPage() {
         if (cancelled) return;
         setSeller(s);
         setState('ready');
-        document.title = `${s.name} | Pigeon Nest`;
+        document.title = `${s.name} | The Pigeon Market`;
       })
       .catch((e) => !cancelled && setState(e instanceof NotFoundApiError ? 'missing' : 'error'));
     return () => {
@@ -62,7 +62,7 @@ export default function SellerPage() {
               </a>
             )}
           </div>
-          <ShareButton title={`${seller.name} on Pigeon Nest`} text={`See ${seller.name}'s pigeons on Pigeon Nest`} />
+          <ShareButton title={`${seller.name} on The Pigeon Market`} text={`See ${seller.name}'s pigeons on The Pigeon Market`} />
         </div>
         {seller.description && <p className="mt-4 whitespace-pre-line border-t border-st-line pt-4 text-st-ink">{seller.description}</p>}
       </header>

@@ -8,7 +8,7 @@ import { MyProposalDetail } from '@/components/store/my-proposal-detail';
 export default function ProposalPage() {
   const params = useParams<{ id: string }>();
   useEffect(() => {
-    document.title = 'Your offer | Pigeon Nest';
+    document.title = 'Your offer | The Pigeon Market';
   }, []);
   return (
     <Container className="max-w-4xl">

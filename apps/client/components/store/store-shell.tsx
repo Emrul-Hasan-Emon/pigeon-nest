@@ -13,7 +13,7 @@ import type { CategoryNode } from '@/types/storefront';
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span className={`inline-flex flex-col ${className}`}>
-      <span className="font-display text-xl font-semibold tracking-tight">Pigeon Nest</span>
+      <span className="font-display text-xl font-semibold tracking-tight">The Pigeon Market</span>
       <span className="store-sheen-rule mt-0.5 h-[2px] w-full" />
     </span>
   );
@@ -89,7 +89,7 @@ export function StoreHeader() {
   return (
     <header className="sticky top-0 z-30 bg-st-ink/95 text-white backdrop-blur">
       <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-2 sm:px-6 md:grid-cols-[auto_minmax(0,34rem)_auto] md:gap-x-8">
-        <Link href="/" aria-label="Pigeon Nest home">
+        <Link href="/" aria-label="The Pigeon Market home">
           <Wordmark />
         </Link>
         <div className="order-3 col-span-2 md:order-none md:col-span-1">
@@ -127,7 +127,7 @@ export function StoreHeader() {
             Orders
           </Link>
           <Link href="/seller/register" className="hidden rounded-full px-3 py-1.5 text-white/75 transition-colors hover:text-white lg:block">
-            Sell on Pigeon Nest
+            Sell on The Pigeon Market
           </Link>
           {signedIn ? (
             <Link href="/user/profile" className="rounded-full bg-white px-4 py-1.5 font-medium text-st-ink transition-colors hover:bg-white/85">
@@ -180,7 +180,7 @@ export function StoreFooter() {
         </ul>
       </div>
       <div className="border-t border-white/10 py-5 text-center text-xs text-white/45">
-        © <Suspense fallback={null}><Year /></Suspense> Pigeon Nest
+        © <Suspense fallback={null}><Year /></Suspense> The Pigeon Market
       </div>
     </footer>
   );

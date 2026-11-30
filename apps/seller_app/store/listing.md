@@ -3,13 +3,13 @@
 Edit freely. Limits: Play title 30, short description 80, full 4000; App Store name 30, subtitle 30, keywords 100, description 4000.
 
 ## Name
-Pigeon Nest Seller
+The Pigeon Market Seller
 
 ## Short description (Play) / Subtitle (App Store)
 Run your pigeon shop from your phone.
 
 ## Full description
-Pigeon Nest Seller is the app for sellers on the Pigeon Nest marketplace. Manage your whole shop from your phone, with big buttons and plain words.
+The Pigeon Market Seller is the app for sellers on the Pigeon Market marketplace. Manage your whole shop from your phone, with big buttons and plain words.
 
 Orders
 - See new orders, confirm, pack, ship and deliver them
@@ -35,7 +35,7 @@ Customers
 
 Plus a dashboard with sales, refunds and what needs your attention today, a set-up checklist, help pages, and notifications for new orders, questions, offers, payment messages and returns.
 
-You need a Pigeon Nest seller account. New shops can register in the app and are checked before they sell.
+You need a Pigeon Market seller account. New shops can register in the app and are checked before they sell.
 
 ## Keywords (App Store)
 pigeon,bird,seller,shop,orders,marketplace,inventory,loft,racing,homer

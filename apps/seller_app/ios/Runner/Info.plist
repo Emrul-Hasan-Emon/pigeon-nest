@@ -7,7 +7,7 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
-		<string>Pigeon Nest Seller</string>
+		<string>The Pigeon Market Seller</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -67,9 +67,9 @@
 			<string>UIInterfaceOrientationLandscapeRight</string>
 		</array>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Pigeon Nest needs your photos to add pictures to your shop and products.</string>
+		<string>The Pigeon Market needs your photos to add pictures to your shop and products.</string>
 		<key>NSCameraUsageDescription</key>
-		<string>Pigeon Nest needs your camera to take pictures for your shop and products.</string>
+		<string>The Pigeon Market needs your camera to take pictures for your shop and products.</string>
 		<key>UIStatusBarHidden</key>
 		<false/>
 		<key>UIBackgroundModes</key>

@@ -11,7 +11,7 @@ export default function MyAddressesPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'Your addresses | Pigeon Nest';
+    document.title = 'Your addresses | The Pigeon Market';
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSignedIn(!!getUserToken());
   }, []);

@@ -42,7 +42,7 @@ export function PaymentBadge({ status }: { status: PaymentStatus }) {
 export function actorText(a: Actor) {
   if (a.type === 'user') return a.name ? `${a.name} (you)` : 'You';
   if (a.type === 'seller') return `${a.name ?? 'The seller'} (seller)`;
-  if (a.type === 'admin') return `${a.name ?? 'Pigeon Nest'} (Pigeon Nest team)`;
+  if (a.type === 'admin') return `${a.name ?? 'The Pigeon Market'} (The Pigeon Market team)`;
   return a.name ?? 'Unknown';
 }
 

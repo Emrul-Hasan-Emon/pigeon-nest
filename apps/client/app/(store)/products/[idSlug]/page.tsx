@@ -25,7 +25,7 @@ export default function ProductPage() {
         if (cancelled) return;
         setProduct(p);
         setState('ready');
-        document.title = `${p.seoTitle || p.name} | Pigeon Nest`;
+        document.title = `${p.seoTitle || p.name} | The Pigeon Market`;
         const meta = document.querySelector('meta[name="description"]');
         const text = p.seoDescription || p.description?.slice(0, 160);
         if (meta && text) meta.setAttribute('content', text);

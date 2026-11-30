@@ -3,7 +3,7 @@ ORDER GUIDE
 
 Who is this for?
 Anyone. You do not need to know how to code. This guide explains how a purchase
-travels through Pigeon Nest: from a customer putting a bird in a cart, to the
+travels through The Pigeon Market: from a customer putting a bird in a cart, to the
 order being delivered and paid. It covers what every person (customer, guest,
 seller, admin) can see and do, what every status means, how payments are
 recorded and undone, and what happens to stock along the way.
@@ -40,7 +40,7 @@ If you only have five minutes, read sections 1, 2, 5, 6 and 7.
 
 ## 1. THE BIG PICTURE
 
-Pigeon Nest is a marketplace. Many sellers sell on it, and a customer can buy
+The Pigeon Market is a marketplace. Many sellers sell on it, and a customer can buy
 from several sellers at the same time. Because every seller ships and is paid
 separately, the system works like this:
 
@@ -83,7 +83,7 @@ There are four kinds of people, and each sees a different part of the system.
              enter orders for customers. Cannot see carts. The seller must be
              approved and active to use orders (see the Seller Account Guide).
 
-  ADMIN      The Pigeon Nest team. Sees EVERYTHING: all orders, all payments,
+  ADMIN      The Pigeon Market team. Sees EVERYTHING: all orders, all payments,
              all carts. Can do everything a seller can, for any seller, and a
              few things only an admin can do (cancel after confirmation,
              reopen a cancelled order, reverse any payment, move an order to
@@ -109,7 +109,7 @@ Before customers can check out, the admin sets up three things under SETTINGS.
 
 ### 3.1 Payment gateways ("ways to pay")
 
-A payment gateway is a way a customer can pay. Pigeon Nest does not take money
+A payment gateway is a way a customer can pay. The Pigeon Market does not take money
 itself. The customer pays the seller directly (cash, bank transfer, mobile
 money) and the seller or admin then records that the money arrived.
 
@@ -536,7 +536,7 @@ Every status change: from, to, the note (if any), who, and when.
 ```
 
 Who is shown: the customer's own name, the seller's shop name, and for admins
-the name of the admin (customers see "Pigeon Nest team").
+the name of the admin (customers see "The Pigeon Market team").
 
 ### 10.2 Payment history
 

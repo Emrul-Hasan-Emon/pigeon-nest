@@ -16,7 +16,7 @@ export default function CartPage() {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    document.title = 'Your carts | Pigeon Nest';
+    document.title = 'Your carts | The Pigeon Market';
   }, []);
 
   useEffect(() => {

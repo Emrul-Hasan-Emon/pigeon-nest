@@ -9,7 +9,7 @@ export default function MyOrderPage() {
   const params = useParams<{ id: string }>();
   const search = useSearchParams();
   useEffect(() => {
-    document.title = 'Your order | Pigeon Nest';
+    document.title = 'Your order | The Pigeon Market';
   }, []);
   return (
     <Container className="max-w-4xl">

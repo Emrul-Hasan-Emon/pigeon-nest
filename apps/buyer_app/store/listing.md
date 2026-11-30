@@ -3,13 +3,13 @@
 Edit freely. Limits: Play title 30, short description 80, full 4000; App Store name 30, subtitle 30, keywords 100, description 4000.
 
 ## Name
-Pigeon Nest
+The Pigeon Market
 
 ## Short description (Play) / Subtitle (App Store)
 Buy pigeons and supplies from trusted sellers.
 
 ## Full description
-Pigeon Nest is a marketplace for pigeons, bloodlines and racing homer supplies, sold directly by sellers around the world. Browse a premium catalogue of birds, save your favourites, and order with confidence.
+The Pigeon Market is a marketplace for pigeons, bloodlines and racing homer supplies, sold directly by sellers around the world. Browse a premium catalogue of birds, save your favourites, and order with confidence.
 
 Browse
 - Homepage picks, categories, collections and sellers

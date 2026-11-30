@@ -89,7 +89,7 @@ export function OrderPrintView({ role, id, initialType = 'invoice' }: { role: St
         <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-neutral-900 pb-4">
           <div>
             <p className="text-2xl font-bold">{order.seller.name}</p>
-            <p className="text-sm text-neutral-600">Sold through Pigeon Nest</p>
+            <p className="text-sm text-neutral-600">Sold through The Pigeon Market</p>
           </div>
           <div className="text-right">
             <p className="text-3xl font-bold uppercase tracking-wide">{invoice ? 'Invoice' : 'Packing slip'}</p>

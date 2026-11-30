@@ -37,7 +37,7 @@ export default function AdminLoginPage() {
           <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-sheen-a to-sheen-b text-white shadow-[0_6px_20px_-6px_rgb(122_91_208/0.8)]">
             <Bird className="h-5 w-5" strokeWidth={2} />
           </span>
-          <span className="font-[family-name:var(--font-serif)] text-lg font-semibold tracking-tight">Pigeon Nest</span>
+          <span className="font-[family-name:var(--font-serif)] text-lg font-semibold tracking-tight">The Pigeon Market</span>
         </span>
         <div className="relative">
           <h2 className="font-[family-name:var(--font-serif)] text-5xl font-medium leading-[1.05] tracking-tight">
@@ -47,7 +47,7 @@ export default function AdminLoginPage() {
             Manage sellers, listings, orders and system commission across the marketplace.
           </p>
         </div>
-        <span className="relative text-xs text-topbar-foreground/45">&copy; {new Date().getFullYear()} Pigeon Nest</span>
+        <span className="relative text-xs text-topbar-foreground/45">&copy; {new Date().getFullYear()} The Pigeon Market</span>
       </div>
 
       <div className="flex w-full items-center justify-center p-8 md:w-1/2">

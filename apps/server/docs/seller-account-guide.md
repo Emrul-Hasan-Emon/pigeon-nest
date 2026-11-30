@@ -3,7 +3,7 @@ SELLER ACCOUNT GUIDE
 
 Who is this for?
 Anyone. You do not need to know how to code. This guide explains how a seller
-gets into Pigeon Nest, what each account state means, what the seller can and
+gets into The Pigeon Market, what each account state means, what the seller can and
 cannot do in each state, and who is allowed to change what.
 
 If you only have two minutes, read sections 1, 2 and 3.

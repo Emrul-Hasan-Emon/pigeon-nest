@@ -105,7 +105,7 @@ export function AdminSidebar() {
           <Bird className="h-[18px] w-[18px]" strokeWidth={2} />
         </span>
         <span className="leading-tight">
-          <span className="block font-[family-name:var(--font-serif)] text-[17px] font-semibold tracking-tight">Pigeon Nest</span>
+          <span className="block font-[family-name:var(--font-serif)] text-[17px] font-semibold tracking-tight">The Pigeon Market</span>
           <span className="block text-[11px] text-topbar-foreground/45">Admin console</span>
         </span>
       </div>

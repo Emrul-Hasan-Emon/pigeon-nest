@@ -74,7 +74,7 @@ Future<List<int>> buildInvoice(OrderDetail o, {required String shopName}) async 
 }
 
 /// Opens the system share/print sheet with the invoice PDF.
-Future<void> shareInvoice(BuildContext context, OrderDetail o, {String shopName = 'Pigeon Nest'}) async {
+Future<void> shareInvoice(BuildContext context, OrderDetail o, {String shopName = 'The Pigeon Market'}) async {
   try {
     final bytes = await buildInvoice(o, shopName: shopName);
     await Printing.sharePdf(bytes: Uint8List.fromList(bytes), filename: 'invoice-${o.row.orderNumber}.pdf');

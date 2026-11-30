@@ -112,9 +112,9 @@ check("B icon over 2MB -> 413", call("POST", G, A, form=gw("T Big", "cod", icon=
 check("B nothing created by the failures", (200, sql("select count(*) from payment_gateway where name like 'T %'")), 200, pred=lambda v: v == "0")
 
 # ================================================================= C gateway CRUD
-c, mfs = call("POST", G, A, form=gw("T bKash", "mfs", [("accountNumber", "01700000000"), ("accountName", "Pigeon Nest"), ("description", "Send money, then enter the transaction ID.")], ICON))
+c, mfs = call("POST", G, A, form=gw("T bKash", "mfs", [("accountNumber", "01700000000"), ("accountName", "The Pigeon Market"), ("description", "Send money, then enter the transaction ID.")], ICON))
 check("C create mfs with icon -> 201", (c, mfs), 201, pred=lambda v: v["slug"] == "t-bkash" and v["isActive"] is True and v["iconUrl"] and [p["key"] for p in v["proofFields"]] == ["transactionId"])
-c, bank = call("POST", G, A, form=gw("T City Bank", "bank", [("accountName", "Pigeon Nest Ltd"), ("accountNumber", "123"), ("bankName", "City"), ("branchName", "Gulshan"), ("isActive", "false")]))
+c, bank = call("POST", G, A, form=gw("T City Bank", "bank", [("accountName", "The Pigeon Market Ltd"), ("accountNumber", "123"), ("bankName", "City"), ("branchName", "Gulshan"), ("isActive", "false")]))
 check("C create bank inactive -> 201", (c, bank), 201, pred=lambda v: v["isActive"] is False and [p["key"] for p in v["proofFields"]] == ["senderName", "transactionReference"])
 c, cod2 = call("POST", G, A, form=gw("T Pay later", "cod"))
 check("C create cod -> 201, no proof fields", (c, cod2), 201, pred=lambda v: v["proofFields"] == [])

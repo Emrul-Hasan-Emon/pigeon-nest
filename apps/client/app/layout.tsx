@@ -24,7 +24,7 @@ const serif = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Pigeon Nest",
+  title: "The Pigeon Market",
   description: "Racing, fancy and utility pigeons from approved breeders, plus everything for the loft.",
 };
 

@@ -22,7 +22,7 @@ export default function CollectionPage() {
         if (cancelled) return;
         setCollection(c);
         setState('ready');
-        document.title = `${c.name} | Pigeon Nest`;
+        document.title = `${c.name} | The Pigeon Market`;
       })
       .catch((e) => !cancelled && setState(e instanceof NotFoundApiError ? 'missing' : 'error'));
     return () => {
