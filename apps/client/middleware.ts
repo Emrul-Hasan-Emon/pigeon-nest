@@ -6,7 +6,7 @@ export function middleware(request: NextRequest) {
 
   if (hostname.startsWith('admin.') && !pathname.startsWith('/admin')) {
     const url = request.nextUrl.clone();
-    url.pathname = `/admin${pathname}`;
+    url.pathname = pathname === '/' ? '/admin/dashboard' : `/admin${pathname}`;
     return NextResponse.rewrite(url);
   }
 
