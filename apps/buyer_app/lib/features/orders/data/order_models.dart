@@ -111,20 +111,105 @@ class OrderUpdate {
   factory OrderUpdate.fromJson(Map<String, dynamic> json) => OrderUpdate(message: json['message'] as String?, createdAt: DateTime.parse(json['createdAt'] as String));
 }
 
+class ProofFile {
+  ProofFile({required this.name, required this.url, required this.isImage});
+  final String name, url;
+  final bool isImage;
+
+  factory ProofFile.fromJson(Map<String, dynamic> json) => ProofFile(
+        name: (json['fileName'] ?? json['name'] ?? 'File') as String,
+        url: _media((json['fileUrl'] ?? json['url']) as String?) ?? '',
+        isImage: json['kind'] == 'image',
+      );
+}
+
 class OrderPayment {
-  OrderPayment({required this.id, required this.status, required this.amount, required this.transactionId, required this.paidAt});
+  OrderPayment({required this.id, required this.status, required this.amount, required this.transactionId, required this.paidAt, this.description, this.reversalAt, this.reversalReason, this.attachments = const []});
   final int id;
   final String status;
   final num amount;
   final String? transactionId;
   final DateTime? paidAt;
+  final String? description;
+  final DateTime? reversalAt;
+  final String? reversalReason;
+  final List<ProofFile> attachments;
 
-  factory OrderPayment.fromJson(Map<String, dynamic> json) => OrderPayment(
-        id: json['id'] as int,
+  bool get reversed => reversalAt != null;
+
+  factory OrderPayment.fromJson(Map<String, dynamic> json) {
+    final reversal = json['reversal'] as Map<String, dynamic>?;
+    return OrderPayment(
+      id: json['id'] as int,
+      status: json['status'] as String,
+      amount: json['amount'] as num,
+      transactionId: json['transactionId'] as String?,
+      paidAt: json['paidAt'] == null ? null : DateTime.parse(json['paidAt'] as String),
+      description: json['description'] as String?,
+      reversalAt: reversal?['at'] == null ? null : DateTime.parse(reversal!['at'] as String),
+      reversalReason: reversal?['reason'] as String?,
+      attachments: (json['attachments'] as List? ?? const []).cast<Map<String, dynamic>>().map(ProofFile.fromJson).toList(),
+    );
+  }
+}
+
+/// One step in how an order's payment moved (placed, paid, reversed, ...).
+class PaymentStep {
+  PaymentStep({required this.status, required this.amount, required this.by, required this.createdAt});
+  final String status;
+  final num amount;
+  final String? by;
+  final DateTime createdAt;
+
+  factory PaymentStep.fromJson(Map<String, dynamic> json) => PaymentStep(
         status: json['status'] as String,
-        amount: json['amount'] as num,
+        amount: (json['amount'] as num?) ?? 0,
+        by: (json['by'] as Map<String, dynamic>?)?['name'] as String?,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
+}
+
+class RefundStep {
+  RefundStep({required this.status, required this.amount, required this.by, required this.note, required this.createdAt});
+  final String status;
+  final num? amount;
+  final String? by, note;
+  final DateTime createdAt;
+
+  factory RefundStep.fromJson(Map<String, dynamic> json) => RefundStep(
+        status: json['status'] as String,
+        amount: json['amount'] as num?,
+        by: json['by'] as String?,
+        note: json['note'] as String?,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
+}
+
+/// Where the money for a cancelled order stands: what is owed, what was sent back, and the proof.
+class RefundRecord {
+  RefundRecord({required this.id, required this.kind, required this.status, required this.expectedAmount, required this.amount, required this.transactionId, required this.proof, required this.refundedAt, required this.refundedBy, required this.createdAt, required this.history});
+  final int id;
+  final String kind, status;
+  final num expectedAmount;
+  final num? amount;
+  final String? transactionId, refundedBy;
+  final List<ProofFile> proof;
+  final DateTime? refundedAt;
+  final DateTime createdAt;
+  final List<RefundStep> history;
+
+  factory RefundRecord.fromJson(Map<String, dynamic> json) => RefundRecord(
+        id: json['id'] as int,
+        kind: json['kind'] as String? ?? 'cancelled_order',
+        status: json['status'] as String,
+        expectedAmount: json['expectedAmount'] as num,
+        amount: json['amount'] as num?,
         transactionId: json['transactionId'] as String?,
-        paidAt: json['paidAt'] == null ? null : DateTime.parse(json['paidAt'] as String),
+        proof: (json['proof'] as List? ?? const []).cast<Map<String, dynamic>>().map(ProofFile.fromJson).toList(),
+        refundedAt: json['refundedAt'] == null ? null : DateTime.parse(json['refundedAt'] as String),
+        refundedBy: json['refundedByName'] as String?,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        history: (json['history'] as List? ?? const []).cast<Map<String, dynamic>>().map(RefundStep.fromJson).toList(),
       );
 }
 
@@ -173,6 +258,10 @@ class OrderDetail {
     required this.payments,
     required this.updates,
     required this.statusHistory,
+    this.gatewayName,
+    this.paymentHistory = const [],
+    this.refundStatus,
+    this.refunds = const [],
   });
   final int id;
   final String orderNumber;
@@ -200,6 +289,10 @@ class OrderDetail {
   final List<OrderPayment> payments;
   final List<OrderUpdate> updates;
   final List<StatusHistoryEntry> statusHistory;
+  final String? gatewayName;
+  final List<PaymentStep> paymentHistory;
+  final String? refundStatus;
+  final List<RefundRecord> refunds;
 
   /// A cash/manual order still waiting on money: the buyer may mark it as paid.
   bool get canClaimPayment => paymentStatus != 'paid' && status != 'cancelled';
@@ -236,6 +329,10 @@ class OrderDetail {
       payments: (json['payments'] as List).cast<Map<String, dynamic>>().map(OrderPayment.fromJson).toList(),
       updates: (json['updates'] as List).cast<Map<String, dynamic>>().map(OrderUpdate.fromJson).toList(),
       statusHistory: (json['statusHistory'] as List).cast<Map<String, dynamic>>().map(StatusHistoryEntry.fromJson).toList(),
+      gatewayName: (json['gateway'] as Map<String, dynamic>?)?['name'] as String?,
+      paymentHistory: (json['paymentHistory'] as List? ?? const []).cast<Map<String, dynamic>>().map(PaymentStep.fromJson).toList(),
+      refundStatus: json['refundStatus'] as String?,
+      refunds: (json['refunds'] as List? ?? const []).cast<Map<String, dynamic>>().map(RefundRecord.fromJson).where((r) => r.kind == 'cancelled_order').toList(),
     );
   }
 }

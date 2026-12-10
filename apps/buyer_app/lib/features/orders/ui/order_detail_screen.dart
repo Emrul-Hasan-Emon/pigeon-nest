@@ -16,6 +16,7 @@ import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/status_badge.dart';
+import 'order_money_sections.dart';
 import '../data/order_api.dart';
 import '../data/order_models.dart';
 import 'order_tone.dart';
@@ -139,6 +140,7 @@ class _Detail extends ConsumerWidget {
           const SizedBox(height: AppSpacing.s),
           Text('Note: ${order.note}', style: const TextStyle(color: AppTheme.slate)),
         ],
+        OrderPaymentSection(order: order),
         if (order.canClaimPayment && order.payTo.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.l),
           Text('Pay to', style: Theme.of(context).textTheme.titleMedium),
@@ -159,6 +161,7 @@ class _Detail extends ConsumerWidget {
               child: Row(children: [Text(statusLabel(h.status), style: const TextStyle(fontWeight: FontWeight.w600)), const SizedBox(width: AppSpacing.s), Text(formatDateTime(h.createdAt), style: const TextStyle(color: AppTheme.slate, fontSize: 12))]),
             ),
         ],
+        OrderRefundSection(order: order),
         if (order.updates.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.l),
           Text('Updates from the seller', style: Theme.of(context).textTheme.titleMedium),
