@@ -4,7 +4,6 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
-  PayloadTooLargeException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import {
@@ -47,7 +46,7 @@ import { SkuVariantPairDto } from '../dtos/sku-variant-pair.dto';
 import { UpdateProductMediaFilesDto } from '../dtos/update-product-media-files.dto';
 import { slugify } from '../../../shared/utils/slugify.util';
 import { likeContains } from '../../../shared/utils/like.util';
-import { assertUploadAllowed } from '../../../shared/utils/upload-validation.util';
+import { assertFileAllowed } from '../../../shared/validation/file-validation.constant';
 import { CursorPagination } from '../../../shared/decorators/cursor-pagination-params.decorator';
 import { getCursorPaginateData } from '../../../shared/utils/cursor-paginate.util';
 import { StockReason } from '../../../database/enums/stock-movement.enum';
@@ -57,7 +56,6 @@ import { tidy } from '../../../shared/utils/money.util';
 const MEDIA_FOLDER = StorageFolders.PRODUCT_MEDIA;
 const THUMBNAIL_FOLDER = StorageFolders.PRODUCT_THUMBNAIL;
 const PARENT_FOLDER = StorageFolders.PRODUCT_PARENT;
-const THUMBNAIL_MAX_BYTES = 10 * 1024 * 1024;
 
 export interface ProductMediaFiles {
   thumbnailImage?: Express.Multer.File;
@@ -407,13 +405,10 @@ export class AdminProductService {
     }
 
     if (newThumbnail) {
-      assertUploadAllowed(newThumbnail, ['image']);
-      if (newThumbnail.size > THUMBNAIL_MAX_BYTES) {
-        throw new PayloadTooLargeException('Thumbnail must be 10MB or smaller');
-      }
+      assertFileAllowed(newThumbnail, ['image']);
     }
     for (const file of newMedia) {
-      assertUploadAllowed(file, ['image', 'video']);
+      assertFileAllowed(file, ['image', 'video']);
     }
 
     const toRemove = removeIds.length
@@ -741,10 +736,7 @@ export class AdminProductService {
     await this.findSkuOrThrow(productId, skuId);
 
     if (file) {
-      assertUploadAllowed(file, ['image']);
-      if (file.size > THUMBNAIL_MAX_BYTES) {
-        throw new PayloadTooLargeException('The photo must be 10MB or smaller');
-      }
+      assertFileAllowed(file, ['image']);
       if (dto.removeImage) {
         throw new BadRequestException(
           'image and removeImage cannot be used together',
