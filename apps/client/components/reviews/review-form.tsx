@@ -4,11 +4,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Modal } from '@/components/ui/modal';
 import { createReview, updateReview } from '@/lib/api/reviews';
 import { ApiError } from '@/lib/api/http';
+import { formatMb, oversizeMessage, useUploadLimits } from '@/lib/upload-limits';
 import { StarInput } from './stars';
 import type { MyReview, ReviewImage } from '@/types/review';
 
 const MAX_PHOTOS = 5;
-const MAX_BYTES = 5 * 1024 * 1024;
 const input = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-foreground focus:outline-none';
 
 export interface ReviewTarget {
@@ -17,7 +17,7 @@ export interface ReviewTarget {
 }
 
 /**
- * Write a review (`target`) or change one (`existing`). Photos: up to 5, images only, 5 MB each.
+ * Write a review (`target`) or change one (`existing`). Photos: up to 5, images only, size capped by the server.
  * When editing, current photos can be dropped and new ones added.
  */
 export function ReviewForm({
@@ -38,6 +38,8 @@ export function ReviewForm({
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { limits } = useUploadLimits();
+  const maxBytes = limits.image;
 
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
@@ -48,9 +50,9 @@ export function ReviewForm({
   function pick(list: FileList | null) {
     if (!list) return;
     const picked = Array.from(list);
-    const tooBig = picked.find((f) => f.size > MAX_BYTES);
+    const tooBig = picked.find((f) => f.size > maxBytes);
     if (tooBig) {
-      setError(`"${tooBig.name}" is larger than 5 MB.`);
+      setError(oversizeMessage(tooBig.name, tooBig.size, maxBytes));
       return;
     }
     const notImage = picked.find((f) => !f.type.startsWith('image/'));
@@ -145,7 +147,7 @@ export function ReviewForm({
               className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border file:border-border file:bg-card file:px-3 file:py-1.5 file:text-sm file:text-foreground hover:file:bg-muted"
             />
           )}
-          <p className="mt-1 text-xs text-muted-foreground">{room > 0 ? `${room} more allowed. ` : 'The limit of 5 is reached. '}Images only, 5 MB each.</p>
+          <p className="mt-1 text-xs text-muted-foreground">{room > 0 ? `${room} more allowed. ` : 'The limit of 5 is reached. '}Images only, {formatMb(maxBytes)} each.</p>
         </div>
 
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
