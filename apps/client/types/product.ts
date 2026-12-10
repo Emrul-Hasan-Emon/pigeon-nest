@@ -59,6 +59,7 @@ export interface SkuParent {
 /** Facts about the birds, true for every SKU of a product. All optional. */
 export interface BirdProductFields {
   breed: string | null;
+  breedId: number | null;
   bloodline: string | null;
   bloodlineNote: string | null;
   vaccinationNote: string | null;

@@ -18,7 +18,8 @@ export interface SkuVariantPayload {
 
 /** Bird fields of a product. A blank string clears one; a field left out stays as it was. */
 export interface BirdProductPayload {
-  breed?: string;
+  /** A breed id from the list; null clears it. */
+  breedId?: number | null;
   bloodline?: string;
   bloodlineNote?: string;
   vaccinationNote?: string;

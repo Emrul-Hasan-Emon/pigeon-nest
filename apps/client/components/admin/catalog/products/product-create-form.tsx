@@ -341,7 +341,7 @@ export function ProductCreateForm({ portal = adminProductPortal }: { portal?: Pr
         <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <h2 className="mb-1 font-semibold text-foreground">About the birds <Opt /></h2>
           <p className="mb-3 text-xs text-muted-foreground">True for every option of this product. Buyers see it on the product page.</p>
-          <BirdProductFields value={bird} onChange={setBird} />
+          <BirdProductFields value={bird} onChange={setBird} portal={portal} />
         </div>
 
         <div className="rounded-xl border border-border bg-card p-5 shadow-sm">

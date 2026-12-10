@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Opt } from '@/components/products/field-tag';
 import { ApiError } from '@/lib/api/http';
 import { ageText, todayInput } from '@/lib/bird';
 import type { BirdProductPayload } from '@/lib/api/products';
 import type { ProductPortal } from '@/lib/products/portal';
+import type { BreedOption } from '@/types/breed';
 import type { Product, Sku, SkuParent } from '@/types/product';
 import { DELETE_ENABLED } from '@/lib/features';
 
@@ -14,7 +15,10 @@ const inputClass = 'mt-1 w-full rounded-md border border-input px-3 py-2 text-sm
 // ---- product-level facts: the same for every option of a product ----
 
 export interface BirdForm {
-  breed: string;
+  /** The id of the picked breed, or '' for none. */
+  breedId: string;
+  /** Its name, to show it even if the breed was switched off since. */
+  breedName: string;
   bloodline: string;
   bloodlineNote: string;
   vaccinationNote: string;
@@ -22,10 +26,11 @@ export interface BirdForm {
   raceRecord: string;
 }
 
-export const emptyBirdForm = (): BirdForm => ({ breed: '', bloodline: '', bloodlineNote: '', vaccinationNote: '', healthNote: '', raceRecord: '' });
+export const emptyBirdForm = (): BirdForm => ({ breedId: '', breedName: '', bloodline: '', bloodlineNote: '', vaccinationNote: '', healthNote: '', raceRecord: '' });
 
 export const birdFormFrom = (p: Product): BirdForm => ({
-  breed: p.breed ?? '',
+  breedId: p.breedId ? String(p.breedId) : '',
+  breedName: p.breed ?? '',
   bloodline: p.bloodline ?? '',
   bloodlineNote: p.bloodlineNote ?? '',
   vaccinationNote: p.vaccinationNote ?? '',
@@ -33,11 +38,12 @@ export const birdFormFrom = (p: Product): BirdForm => ({
   raceRecord: p.raceRecord ?? '',
 });
 
-const BIRD_KEYS = ['breed', 'bloodline', 'bloodlineNote', 'vaccinationNote', 'healthNote', 'raceRecord'] as const;
+const BIRD_KEYS = ['bloodline', 'bloodlineNote', 'vaccinationNote', 'healthNote', 'raceRecord'] as const;
 
 /** Create: only what was filled in. */
 export function birdCreateFields(form: BirdForm): BirdProductPayload {
   const out: BirdProductPayload = {};
+  if (form.breedId) out.breedId = Number(form.breedId);
   for (const k of BIRD_KEYS) if (form[k].trim()) out[k] = form[k].trim();
   return out;
 }
@@ -45,17 +51,36 @@ export function birdCreateFields(form: BirdForm): BirdProductPayload {
 /** Update: only what changed; an emptied field is sent blank so the server clears it. */
 export function birdChanges(initial: BirdForm, now: BirdForm): BirdProductPayload {
   const out: BirdProductPayload = {};
+  if (now.breedId !== initial.breedId) out.breedId = now.breedId ? Number(now.breedId) : null;
   for (const k of BIRD_KEYS) if (now[k].trim() !== initial[k].trim()) out[k] = now[k].trim();
   return out;
 }
 
-export function BirdProductFields({ value, onChange, disabled }: { value: BirdForm; onChange: (v: BirdForm) => void; disabled?: boolean }) {
+export function BirdProductFields({ value, onChange, disabled, portal }: { value: BirdForm; onChange: (v: BirdForm) => void; disabled?: boolean; portal: ProductPortal }) {
   const set = (k: keyof BirdForm, v: string) => onChange({ ...value, [k]: v });
+  const [breeds, setBreeds] = useState<BreedOption[]>([]);
+  useEffect(() => {
+    let live = true;
+    portal.breeds().then((list) => live && setBreeds(list)).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [portal]);
+  // A product can carry a breed that is no longer on the list; keep it visible so saving does not drop it.
+  const missing = value.breedId && !breeds.some((b) => String(b.id) === value.breedId);
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <label className="text-sm text-foreground">
         Breed <Opt />
-        <input className={inputClass} maxLength={120} disabled={disabled} placeholder="e.g. Homer, Roller" value={value.breed} onChange={(e) => set('breed', e.target.value)} />
+        <select className={inputClass} disabled={disabled} value={value.breedId} onChange={(e) => onChange({ ...value, breedId: e.target.value, breedName: breeds.find((b) => String(b.id) === e.target.value)?.name ?? '' })}>
+          <option value="">No breed picked</option>
+          {missing && <option value={value.breedId}>{value.breedName || 'Current breed'}</option>}
+          {breeds.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+            </option>
+          ))}
+        </select>
       </label>
       <label className="text-sm text-foreground">
         Bloodline <Opt />
