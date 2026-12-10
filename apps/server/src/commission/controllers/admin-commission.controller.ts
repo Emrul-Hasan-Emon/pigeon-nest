@@ -17,9 +17,10 @@ import {
   SetSellerCommissionDto,
 } from '../dtos/commission.dtos';
 import { AdminCommissionService } from '../services/admin-commission.service';
+import { FileSizeLimits } from '../../shared/validation/file-validation.constant';
 
 const ATTACHMENTS = FilesInterceptor('files', MAX_ATTACHMENTS, {
-  limits: { fileSize: 10 * 1024 * 1024, files: MAX_ATTACHMENTS },
+  limits: { fileSize: FileSizeLimits.document, files: MAX_ATTACHMENTS },
 });
 
 // Everything about commission, for admins: balances, ledger, payments from sellers, and each seller's own rate.
