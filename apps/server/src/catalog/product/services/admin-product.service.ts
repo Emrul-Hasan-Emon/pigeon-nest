@@ -216,6 +216,7 @@ export class AdminProductService {
       0,
     );
 
+    const breedFields = await this.breedFields(dto);
     const productId = await this.runTransaction(async (manager) => {
       const product = await manager.save(
         manager.create(SellerProduct, {
@@ -226,6 +227,7 @@ export class AdminProductService {
           slug,
           description: dto.description,
           ...this.birdProductFields(dto),
+          ...breedFields,
           isFeatured: dto.isFeatured ?? false,
           status,
           activeStatus,
@@ -287,7 +289,7 @@ export class AdminProductService {
       patch.slug = slug;
     }
     if (dto.description !== undefined) patch.description = dto.description;
-    Object.assign(patch, this.birdProductFields(dto));
+    Object.assign(patch, this.birdProductFields(dto), await this.breedFields(dto));
     if (dto.isFeatured !== undefined) patch.isFeatured = dto.isFeatured;
     if (dto.seoTitle !== undefined) patch.seoTitle = dto.seoTitle;
     if (dto.seoDescription !== undefined) {
@@ -549,6 +551,7 @@ export class AdminProductService {
         seoTitle: source.seoTitle ?? undefined,
         seoDescription: source.seoDescription ?? undefined,
         ...this.birdProductFields(source),
+        breedId: source.breedId,
         activeStatus: ProductActiveStatus.INACTIVE,
         skus: skus.map((k) => ({
           description: k.description ?? undefined,
@@ -610,7 +613,6 @@ export class AdminProductService {
   // ---- bird details ----
 
   private static readonly BIRD_PRODUCT_KEYS = [
-    'breed',
     'bloodline',
     'bloodlineNote',
     'vaccinationNote',
@@ -634,6 +636,16 @@ export class AdminProductService {
       if (dto[key] !== undefined) out[key] = dto[key];
     }
     return out;
+  }
+
+  // The picked breed: its id plus its name kept on the product as a snapshot. null clears both.
+  private async breedFields(dto: { breedId?: number | null }) {
+    if (dto.breedId === undefined) return {};
+    if (dto.breedId === null) return { breedId: null, breed: null };
+    const breed = await this.databaseService.breed.findOne({ where: { id: dto.breedId } });
+    if (!breed) throw new BadRequestException('That breed does not exist');
+    if (!breed.isActive) throw new BadRequestException('That breed is not available');
+    return { breedId: breed.id, breed: breed.name };
   }
 
   private birdProductFields(dto: object) {

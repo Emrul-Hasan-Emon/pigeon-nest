@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CategoryModule } from '../category/category.module';
+import { BreedModule } from '../breed/breed.module';
 import { CollectionModule } from '../collection/collection.module';
 import { AttributeModule } from '../attribute/attribute.module';
 import { SellerCatalogController } from './controllers/seller-catalog.controller';
@@ -12,7 +13,7 @@ import { ProductStatusHistoryService } from './services/product-status-history.s
 import { StockHistoryService } from './services/stock-history.service';
 
 @Module({
-  imports: [CategoryModule, CollectionModule, AttributeModule],
+  imports: [CategoryModule, BreedModule, CollectionModule, AttributeModule],
   controllers: [
     SellerCatalogController,
     AdminProductController,
