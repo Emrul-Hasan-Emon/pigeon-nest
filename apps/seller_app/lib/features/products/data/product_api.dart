@@ -70,10 +70,12 @@ class ProductRepository {
     final tree = await _api.get<List<dynamic>>('/catalog/categories/tree');
     final collections = await _api.get<Map<String, dynamic>>('/catalog/collections', query: {'limit': 100});
     final attributes = await _api.get<Map<String, dynamic>>('/catalog/attributes', query: {'limit': 100});
+    final breeds = await _api.get<List<dynamic>>('/catalog/breeds');
     return FormLookups(
       flattenCategories(tree),
       [for (final c in (collections['results'] as List)) Collection(c as Map<String, dynamic>)],
       [for (final a in (attributes['results'] as List)) Attribute(a as Map<String, dynamic>)],
+      [for (final b in breeds) BreedOption(b as Map<String, dynamic>)],
     );
   }
 

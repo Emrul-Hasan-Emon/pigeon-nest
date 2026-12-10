@@ -126,6 +126,7 @@ class ProductDetail {
       : row = ProductRow(j),
         categoryId = _i(j['categoryId']),
         collectionId = j['collectionId'] as int?,
+        breedId = j['breedId'] as int?,
         collectionName = _s(_m(j['collection'])['name']),
         description = _s(j['description']),
         seoTitle = _s(j['seoTitle']),
@@ -142,7 +143,7 @@ class ProductDetail {
 
   final ProductRow row;
   final int categoryId;
-  final int? collectionId;
+  final int? collectionId, breedId;
   final String? collectionName, description, seoTitle, seoDescription, rejectionReason, suspensionReason;
   final String? bloodline, bloodlineNote, vaccinationNote, healthNote, raceRecord;
   final List<Sku> skus;
@@ -183,6 +184,15 @@ List<Category> flattenCategories(List<dynamic> tree, [String prefix = '']) {
   return out;
 }
 
+/// One breed on the admin list; sellers pick from these.
+class BreedOption {
+  BreedOption(Map<String, dynamic> j)
+      : id = _i(j['id']),
+        name = j['name'] as String? ?? '';
+  final int id;
+  final String name;
+}
+
 class Collection {
   Collection(Map<String, dynamic> j)
       : id = _i(j['id']),
@@ -211,8 +221,9 @@ class Attribute {
 
 /// What the product form needs to offer: categories, collections and attributes.
 class FormLookups {
-  FormLookups(this.categories, this.collections, this.attributes);
+  FormLookups(this.categories, this.collections, this.attributes, this.breeds);
   final List<Category> categories;
   final List<Collection> collections;
   final List<Attribute> attributes;
+  final List<BreedOption> breeds;
 }
