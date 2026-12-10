@@ -1,0 +1,394 @@
+[
+ {
+  "name": "Color",
+  "description": "Main feather colour of the bird or item.",
+  "values": [
+   {
+    "name": "White",
+    "colorCode": "#FFFFFF"
+   },
+   {
+    "name": "Black",
+    "colorCode": "#111111"
+   },
+   {
+    "name": "Blue Bar",
+    "colorCode": "#6E86A8"
+   },
+   {
+    "name": "Blue Check",
+    "colorCode": "#5A6F94"
+   },
+   {
+    "name": "Blue",
+    "colorCode": "#3B6EA8"
+   },
+   {
+    "name": "Red",
+    "colorCode": "#B3261E"
+   },
+   {
+    "name": "Red Check",
+    "colorCode": "#A03A32"
+   },
+   {
+    "name": "Ash Red",
+    "colorCode": "#C26A5A"
+   },
+   {
+    "name": "Brown",
+    "colorCode": "#7B4B2A"
+   },
+   {
+    "name": "Chocolate",
+    "colorCode": "#4E2A1E"
+   },
+   {
+    "name": "Silver",
+    "colorCode": "#B8BCC2"
+   },
+   {
+    "name": "Grey",
+    "colorCode": "#808080"
+   },
+   {
+    "name": "Dun",
+    "colorCode": "#BFA37A"
+   },
+   {
+    "name": "Cream",
+    "colorCode": "#F2E6C9"
+   },
+   {
+    "name": "Yellow",
+    "colorCode": "#E8C547"
+   },
+   {
+    "name": "Lavender",
+    "colorCode": "#A99BC9"
+   },
+   {
+    "name": "Mealy",
+    "colorCode": "#C9A78F"
+   },
+   {
+    "name": "Grizzle",
+    "colorCode": "#9A9A9A"
+   },
+   {
+    "name": "Spread",
+    "colorCode": "#2B2B2B"
+   },
+   {
+    "name": "Pied",
+    "colorCode": "#D9D9D9"
+   },
+   {
+    "name": "Splash",
+    "colorCode": "#C8D3E0"
+   },
+   {
+    "name": "Mottled",
+    "colorCode": "#8B7F73"
+   },
+   {
+    "name": "Multicolor",
+    "colorCode": "#7A5CFA"
+   }
+  ]
+ },
+ {
+  "name": "Gender",
+  "description": "Sex of the bird.",
+  "values": [
+   {
+    "name": "Cock (Male)"
+   },
+   {
+    "name": "Hen (Female)"
+   },
+   {
+    "name": "Pair"
+   },
+   {
+    "name": "Unsexed"
+   }
+  ]
+ },
+ {
+  "name": "Age Group",
+  "description": "How old the bird is.",
+  "values": [
+   {
+    "name": "Squab (under 4 weeks)"
+   },
+   {
+    "name": "Youngster (1 to 12 months)"
+   },
+   {
+    "name": "Yearling (1 to 2 years)"
+   },
+   {
+    "name": "Adult (2 to 6 years)"
+   },
+   {
+    "name": "Old Bird (over 6 years)"
+   }
+  ]
+ },
+ {
+  "name": "Eye Color",
+  "description": "Eye colour of the bird.",
+  "values": [
+   {
+    "name": "Pearl"
+   },
+   {
+    "name": "Bull"
+   },
+   {
+    "name": "Orange"
+   },
+   {
+    "name": "Red"
+   },
+   {
+    "name": "Gravel"
+   },
+   {
+    "name": "Yellow"
+   },
+   {
+    "name": "Brown"
+   },
+   {
+    "name": "Dark"
+   }
+  ]
+ },
+ {
+  "name": "Size",
+  "description": "General size of the item or bird.",
+  "values": [
+   {
+    "name": "Small"
+   },
+   {
+    "name": "Medium"
+   },
+   {
+    "name": "Large"
+   },
+   {
+    "name": "Extra Large"
+   }
+  ]
+ },
+ {
+  "name": "Weight",
+  "description": "Pack weight, for feed, grit and grain.",
+  "values": [
+   {
+    "name": "250 g"
+   },
+   {
+    "name": "500 g"
+   },
+   {
+    "name": "1 kg"
+   },
+   {
+    "name": "2 kg"
+   },
+   {
+    "name": "5 kg"
+   },
+   {
+    "name": "10 kg"
+   },
+   {
+    "name": "20 kg"
+   },
+   {
+    "name": "25 kg"
+   },
+   {
+    "name": "50 kg"
+   }
+  ]
+ },
+ {
+  "name": "Volume",
+  "description": "Pack volume, for liquids and sprays.",
+  "values": [
+   {
+    "name": "50 ml"
+   },
+   {
+    "name": "100 ml"
+   },
+   {
+    "name": "250 ml"
+   },
+   {
+    "name": "500 ml"
+   },
+   {
+    "name": "1 L"
+   },
+   {
+    "name": "5 L"
+   }
+  ]
+ },
+ {
+  "name": "Pack Quantity",
+  "description": "How many pieces come in one pack.",
+  "values": [
+   {
+    "name": "1 Piece"
+   },
+   {
+    "name": "2 Pieces"
+   },
+   {
+    "name": "5 Pieces"
+   },
+   {
+    "name": "10 Pieces"
+   },
+   {
+    "name": "20 Pieces"
+   },
+   {
+    "name": "50 Pieces"
+   },
+   {
+    "name": "100 Pieces"
+   }
+  ]
+ },
+ {
+  "name": "Material",
+  "description": "What an item is made of.",
+  "values": [
+   {
+    "name": "Plastic"
+   },
+   {
+    "name": "Metal"
+   },
+   {
+    "name": "Stainless Steel"
+   },
+   {
+    "name": "Wood"
+   },
+   {
+    "name": "Wire"
+   },
+   {
+    "name": "Aluminium"
+   },
+   {
+    "name": "Cotton"
+   },
+   {
+    "name": "Mesh"
+   },
+   {
+    "name": "Rubber"
+   }
+  ]
+ },
+ {
+  "name": "Ring Size",
+  "description": "Inner diameter of a leg ring.",
+  "values": [
+   {
+    "name": "7 mm"
+   },
+   {
+    "name": "8 mm"
+   },
+   {
+    "name": "9 mm"
+   },
+   {
+    "name": "10 mm"
+   },
+   {
+    "name": "11 mm"
+   },
+   {
+    "name": "12 mm"
+   }
+  ]
+ },
+ {
+  "name": "Capacity",
+  "description": "How many birds or how much a loft, cage or basket holds.",
+  "values": [
+   {
+    "name": "Up to 2 Birds"
+   },
+   {
+    "name": "Up to 10 Birds"
+   },
+   {
+    "name": "Up to 20 Birds"
+   },
+   {
+    "name": "Up to 50 Birds"
+   },
+   {
+    "name": "Up to 100 Birds"
+   },
+   {
+    "name": "More than 100 Birds"
+   }
+  ]
+ },
+ {
+  "name": "Flight Style",
+  "description": "How a flying or performing bird flies.",
+  "values": [
+   {
+    "name": "High Flying"
+   },
+   {
+    "name": "Rolling"
+   },
+   {
+    "name": "Tumbling"
+   },
+   {
+    "name": "Tippling"
+   },
+   {
+    "name": "Racing"
+   },
+   {
+    "name": "Homing"
+   },
+   {
+    "name": "Ground Tumbling"
+   }
+  ]
+ },
+ {
+  "name": "Vaccination Status",
+  "description": "Vaccination state of the bird.",
+  "values": [
+   {
+    "name": "Fully Vaccinated"
+   },
+   {
+    "name": "Partly Vaccinated"
+   },
+   {
+    "name": "Not Vaccinated"
+   }
+  ]
+ }
+]

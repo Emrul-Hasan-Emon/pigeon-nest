@@ -1,0 +1,424 @@
+[
+ {
+  "name": "Live Pigeons",
+  "children": [
+   {
+    "name": "Racing Pigeons",
+    "children": [
+     {
+      "name": "Sprint Racers"
+     },
+     {
+      "name": "Middle Distance Racers"
+     },
+     {
+      "name": "Long Distance Racers"
+     },
+     {
+      "name": "Marathon Racers"
+     },
+     {
+      "name": "Young Racing Birds"
+     },
+     {
+      "name": "Racing Breeders"
+     }
+    ]
+   },
+   {
+    "name": "Homing Pigeons",
+    "children": [
+     {
+      "name": "Messenger Homers"
+     },
+     {
+      "name": "Ceremonial and Release Homers"
+     },
+     {
+      "name": "Show Homers"
+     }
+    ]
+   },
+   {
+    "name": "Fancy Pigeons"
+   },
+   {
+    "name": "Flying and Performing Pigeons"
+   },
+   {
+    "name": "Utility Pigeons"
+   },
+   {
+    "name": "Doves"
+   },
+   {
+    "name": "Breeding Pairs",
+    "children": [
+     {
+      "name": "Proven Pairs"
+     },
+     {
+      "name": "Young Pairs"
+     },
+     {
+      "name": "Trio and Group Sets"
+     }
+    ]
+   },
+   {
+    "name": "Squabs and Young Birds",
+    "children": [
+     {
+      "name": "Squabs for Breeding"
+     },
+     {
+      "name": "Squabs for Table"
+     },
+     {
+      "name": "Weaned Youngsters"
+     }
+    ]
+   },
+   {
+    "name": "Hatching Eggs"
+   }
+  ]
+ },
+ {
+  "name": "Pigeon Feed",
+  "children": [
+   {
+    "name": "Grain Mixes",
+    "children": [
+     {
+      "name": "Breeding Mix"
+     },
+     {
+      "name": "Racing Mix"
+     },
+     {
+      "name": "Moulting Mix"
+     },
+     {
+      "name": "Maintenance Mix"
+     },
+     {
+      "name": "Winter Mix"
+     },
+     {
+      "name": "Fancy Pigeon Mix"
+     }
+    ]
+   },
+   {
+    "name": "Single Grains",
+    "children": [
+     {
+      "name": "Maize"
+     },
+     {
+      "name": "Wheat"
+     },
+     {
+      "name": "Peas"
+     },
+     {
+      "name": "Millet"
+     },
+     {
+      "name": "Sorghum"
+     },
+     {
+      "name": "Safflower"
+     },
+     {
+      "name": "Vetch"
+     },
+     {
+      "name": "Barley"
+     },
+     {
+      "name": "Paddy Rice"
+     },
+     {
+      "name": "Sunflower Seeds"
+     }
+    ]
+   },
+   {
+    "name": "Pellets and Extruded Feed"
+   },
+   {
+    "name": "Treats",
+    "children": [
+     {
+      "name": "Seed Treats"
+     },
+     {
+      "name": "Mineral Blocks and Pickstones"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Supplements",
+  "children": [
+   {
+    "name": "Vitamins and Electrolytes"
+   },
+   {
+    "name": "Probiotics and Gut Care"
+   },
+   {
+    "name": "Amino Acids and Proteins"
+   },
+   {
+    "name": "Oils and Energy Boosters"
+   },
+   {
+    "name": "Grit and Minerals"
+   },
+   {
+    "name": "Moulting Care"
+   },
+   {
+    "name": "Breeding Support"
+   }
+  ]
+ },
+ {
+  "name": "Pigeon Health",
+  "children": [
+   {
+    "name": "Dewormers",
+    "children": [
+     {
+      "name": "Roundworm Treatment"
+     },
+     {
+      "name": "Tapeworm Treatment"
+     },
+     {
+      "name": "Hairworm Treatment"
+     }
+    ]
+   },
+   {
+    "name": "Coccidiosis Treatment"
+   },
+   {
+    "name": "Canker Treatment"
+   },
+   {
+    "name": "Respiratory Care",
+    "children": [
+     {
+      "name": "Cold and Coryza Medicine"
+     },
+     {
+      "name": "Respiratory Inhalants"
+     }
+    ]
+   },
+   {
+    "name": "Antibiotics"
+   },
+   {
+    "name": "Vaccines",
+    "children": [
+     {
+      "name": "Paramyxovirus Vaccine"
+     },
+     {
+      "name": "Pigeon Pox Vaccine"
+     },
+     {
+      "name": "Salmonella Vaccine"
+     }
+    ]
+   },
+   {
+    "name": "Lice and Mite Control",
+    "children": [
+     {
+      "name": "Anti-Parasite Sprays"
+     },
+     {
+      "name": "Anti-Parasite Powders"
+     },
+     {
+      "name": "Loft Fumigants"
+     }
+    ]
+   },
+   {
+    "name": "First Aid and Wound Care"
+   },
+   {
+    "name": "Disinfectants and Cleaners"
+   }
+  ]
+ },
+ {
+  "name": "Lofts and Housing",
+  "children": [
+   {
+    "name": "Loft Kits and Ready Lofts"
+   },
+   {
+    "name": "Breeding Cages"
+   },
+   {
+    "name": "Flight Cages and Aviaries"
+   },
+   {
+    "name": "Nest Boxes and Bowls",
+    "children": [
+     {
+      "name": "Nest Boxes"
+     },
+     {
+      "name": "Nest Bowls"
+     },
+     {
+      "name": "Nesting Material"
+     }
+    ]
+   },
+   {
+    "name": "Perches and Landing Boards"
+   },
+   {
+    "name": "Traps and Entrance Gates"
+   },
+   {
+    "name": "Scrapers and Floor Trays"
+   }
+  ]
+ },
+ {
+  "name": "Feeders and Drinkers",
+  "children": [
+   {
+    "name": "Feeders",
+    "children": [
+     {
+      "name": "Hopper Feeders"
+     },
+     {
+      "name": "Trough Feeders"
+     },
+     {
+      "name": "Automatic Feeders"
+     }
+    ]
+   },
+   {
+    "name": "Drinkers",
+    "children": [
+     {
+      "name": "Fountain Drinkers"
+     },
+     {
+      "name": "Nipple Drinkers"
+     },
+     {
+      "name": "Automatic Waterers"
+     }
+    ]
+   },
+   {
+    "name": "Bath Pans and Bath Salts"
+   }
+  ]
+ },
+ {
+  "name": "Racing Equipment",
+  "children": [
+   {
+    "name": "Rings and Bands",
+    "children": [
+     {
+      "name": "Plastic Rings"
+     },
+     {
+      "name": "Metal Rings"
+     },
+     {
+      "name": "Electronic Chip Rings"
+     }
+    ]
+   },
+   {
+    "name": "Race Clocks and Timing"
+   },
+   {
+    "name": "Transport Baskets and Crates"
+   },
+   {
+    "name": "Training and Release Gear"
+   },
+   {
+    "name": "GPS and Tracking"
+   },
+   {
+    "name": "Race Records and Registers"
+   }
+  ]
+ },
+ {
+  "name": "Show and Grooming",
+  "children": [
+   {
+    "name": "Show Cages"
+   },
+   {
+    "name": "Grooming Tools"
+   },
+   {
+    "name": "Feather Care"
+   },
+   {
+    "name": "Trophies and Rosettes"
+   }
+  ]
+ },
+ {
+  "name": "Handling and Care Tools",
+  "children": [
+   {
+    "name": "Catching Nets and Hooks"
+   },
+   {
+    "name": "Carry Bags and Boxes"
+   },
+   {
+    "name": "Scales and Measuring"
+   },
+   {
+    "name": "Syringes and Dosing Tools"
+   },
+   {
+    "name": "Egg Candlers and Incubators"
+   }
+  ]
+ },
+ {
+  "name": "Books and Education",
+  "children": [
+   {
+    "name": "Pigeon Care Books"
+   },
+   {
+    "name": "Breed Standards and Guides"
+   },
+   {
+    "name": "Racing Guides"
+   }
+  ]
+ },
+ {
+  "name": "Pigeon Gifts and Memorabilia"
+ }
+]
