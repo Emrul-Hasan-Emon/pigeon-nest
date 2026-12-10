@@ -8,6 +8,7 @@ import { ReviewStatus } from '../../database/enums/review.enums';
 import { CursorPagination } from '../../shared/decorators/cursor-pagination-params.decorator';
 import { getCursorPaginateData } from '../../shared/utils/cursor-paginate.util';
 import { FileUploadService } from '../../file-management/file-upload.service';
+import { StorageFolders } from '../../file-management/storage-folders.constant';
 import { assertUploadAllowed } from '../../shared/utils/upload-validation.util';
 import { sellerOpenSql } from '../../shared/utils/shop-break.util';
 import { StorefrontProductService } from '../../storefront/storefront-product.service';
@@ -456,7 +457,7 @@ export class UserReviewService {
     const stored: StoredReviewImage[] = [];
     try {
       for (const file of files) {
-        const info = await this.uploads.uploadFile(file, 'reviews');
+        const info = await this.uploads.uploadFile(file, StorageFolders.PRODUCT_REVIEW);
         stored.push({
           fileName: file.originalname.replace(/[\\/]/g, '_').slice(0, 255),
           fileUrl: info.fileUrl,

@@ -4,6 +4,7 @@ import { DataSource, EntityManager, QueryFailedError } from 'typeorm';
 import { DatabaseService } from '../../database/database.service';
 import { FileUploadService } from '../../file-management/file-upload.service';
 import { FileInfo } from '../../file-management/types/file-info.type';
+import { StorageFolders } from '../../file-management/storage-folders.constant';
 import { Seller } from '../../database/entities/seller/seller.entity';
 import { getSellerAccess } from '../../auth/policies/seller-access.policy';
 import { assertUploadAllowed } from '../../shared/utils/upload-validation.util';
@@ -61,8 +62,8 @@ export const FLAGS = `
 
 export type Flags = Record<OnboardingKey, boolean>;
 
-const NID_FOLDER = 'sellers/nid';
-const AVATAR_FOLDER = 'sellers/avatars';
+const NID_FOLDER = StorageFolders.SELLER_NID;
+const AVATAR_FOLDER = StorageFolders.SELLER_AVATAR;
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 
 export interface SellerImages {

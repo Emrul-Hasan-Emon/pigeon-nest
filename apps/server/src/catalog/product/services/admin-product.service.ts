@@ -17,6 +17,7 @@ import {
 import { DatabaseService } from '../../../database/database.service';
 import { FileUploadService } from '../../../file-management/file-upload.service';
 import { FileInfo } from '../../../file-management/types/file-info.type';
+import { StorageFolders } from '../../../file-management/storage-folders.constant';
 import { SellerProduct } from '../../../database/entities/product/seller-product.entity';
 import { SellerProductSku } from '../../../database/entities/product/seller-product-sku.entity';
 import { SellerProductSkuVariant } from '../../../database/entities/product/seller-product-sku-variant.entity';
@@ -53,9 +54,9 @@ import { StockReason } from '../../../database/enums/stock-movement.enum';
 import { recordStockMovements } from '../../../shared/utils/stock-movement.util';
 import { tidy } from '../../../shared/utils/money.util';
 
-const MEDIA_FOLDER = 'products/media';
-const THUMBNAIL_FOLDER = 'products';
-const PARENT_FOLDER = 'products/parents';
+const MEDIA_FOLDER = StorageFolders.PRODUCT_MEDIA;
+const THUMBNAIL_FOLDER = StorageFolders.PRODUCT_THUMBNAIL;
+const PARENT_FOLDER = StorageFolders.PRODUCT_PARENT;
 const THUMBNAIL_MAX_BYTES = 10 * 1024 * 1024;
 
 export interface ProductMediaFiles {

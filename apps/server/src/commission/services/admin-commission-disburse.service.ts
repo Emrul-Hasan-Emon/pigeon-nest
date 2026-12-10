@@ -14,8 +14,9 @@ import { AttachmentFileService } from '../../shared/services/attachment-file.ser
 import { Actor } from '../../shared/types/actor.type';
 import { moneyGreater, tidy } from '../../shared/utils/money.util';
 import { DisburseCommissionDto } from '../dtos/commission.dtos';
+import { StorageFolders } from '../../file-management/storage-folders.constant';
 
-const FOLDER = 'commission-disbursements';
+const FOLDER = StorageFolders.COMMISSION_DISBURSEMENT;
 
 /** Admin records money a seller handed over for commission. */
 @Injectable()

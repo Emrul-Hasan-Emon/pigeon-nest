@@ -7,6 +7,7 @@ import {
 import { ILike, Not } from 'typeorm';
 import { DatabaseService } from '../../../database/database.service';
 import { FileUploadService } from '../../../file-management/file-upload.service';
+import { StorageFolders } from '../../../file-management/storage-folders.constant';
 import { Category } from '../../../database/entities/category/category.entity';
 import { CreateCategoryDto } from '../dtos/create-category.dto';
 import { UpdateCategoryDto } from '../dtos/update-category.dto';
@@ -17,7 +18,7 @@ import { slugify } from '../../../shared/utils/slugify.util';
 import { CursorPagination } from '../../../shared/decorators/cursor-pagination-params.decorator';
 import { getCursorPaginateData } from '../../../shared/utils/cursor-paginate.util';
 
-const IMAGE_FOLDER = 'categories';
+const IMAGE_FOLDER = StorageFolders.CATEGORY_IMAGE;
 
 export interface CategoryTreeNode extends Category {
   children: CategoryTreeNode[];

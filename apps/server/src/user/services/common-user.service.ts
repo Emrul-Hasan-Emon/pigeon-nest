@@ -11,6 +11,7 @@ import { DataSource, EntityManager, QueryFailedError } from 'typeorm';
 import { DatabaseService } from '../../database/database.service';
 import { FileUploadService } from '../../file-management/file-upload.service';
 import { FileInfo } from '../../file-management/types/file-info.type';
+import { StorageFolders } from '../../file-management/storage-folders.constant';
 import { User } from '../../database/entities/person/user.entity';
 import { UserStatusChangeHistory } from '../../database/entities/person/user-status-change-history.entity';
 import { AuthUserType } from '../../database/enums/auth-user-type.enum';
@@ -25,7 +26,7 @@ import { CreateAddressDto, UpdateAddressDto } from '../dtos/address.dtos';
 import { assertUploadAllowed } from '../../shared/utils/upload-validation.util';
 
 export const MAX_ADDRESSES = 20;
-const AVATAR_FOLDER = 'users/avatars';
+const AVATAR_FOLDER = StorageFolders.USER_AVATAR;
 const AVATAR_MAX_BYTES = 10 * 1024 * 1024;
 
 // Who performed an action; written to the tracker fields.

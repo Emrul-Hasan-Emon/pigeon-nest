@@ -9,6 +9,7 @@ import { DatabaseService } from '../../database/database.service';
 import { PaymentGateway } from '../../database/entities/payment/payment-gateway.entity';
 import { PaymentGatewayType } from '../../database/enums/payment-gateway-type.enum';
 import { FileUploadService } from '../../file-management/file-upload.service';
+import { StorageFolders } from '../../file-management/storage-folders.constant';
 import { CursorPagination } from '../../shared/decorators/cursor-pagination-params.decorator';
 import { getCursorPaginateData } from '../../shared/utils/cursor-paginate.util';
 import { likeContains } from '../../shared/utils/like.util';
@@ -26,7 +27,7 @@ import {
   proofFieldsFor,
 } from '../utils/payment-gateway.util';
 
-const ICON_FOLDER = 'payment-gateways';
+const ICON_FOLDER = StorageFolders.PAYMENT_GATEWAY_ICON;
 const ICON_MAX_BYTES = 2 * 1024 * 1024;
 const ACCOUNT_FIELDS: AccountField[] = ['accountName', 'accountNumber', 'bankName', 'branchName'];
 

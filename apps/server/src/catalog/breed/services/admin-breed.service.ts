@@ -7,6 +7,7 @@ import {
 import { ILike, Not } from 'typeorm';
 import { DatabaseService } from '../../../database/database.service';
 import { FileUploadService } from '../../../file-management/file-upload.service';
+import { StorageFolders } from '../../../file-management/storage-folders.constant';
 import { Breed } from '../../../database/entities/breed/breed.entity';
 import { CreateBreedDto } from '../dtos/create-breed.dto';
 import { UpdateBreedDto } from '../dtos/update-breed.dto';
@@ -18,7 +19,7 @@ import { slugify } from '../../../shared/utils/slugify.util';
 import { CursorPagination } from '../../../shared/decorators/cursor-pagination-params.decorator';
 import { getCursorPaginateData } from '../../../shared/utils/cursor-paginate.util';
 
-const IMAGE_FOLDER = 'breeds';
+const IMAGE_FOLDER = StorageFolders.BREED_IMAGE;
 
 export interface BreedTreeNode extends Breed {
   children: BreedTreeNode[];

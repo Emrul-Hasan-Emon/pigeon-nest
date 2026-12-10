@@ -7,6 +7,7 @@ import {
 import { ILike, Not } from 'typeorm';
 import { DatabaseService } from '../../../database/database.service';
 import { FileUploadService } from '../../../file-management/file-upload.service';
+import { StorageFolders } from '../../../file-management/storage-folders.constant';
 import { Collection } from '../../../database/entities/collection/collection.entity';
 import { CreateCollectionDto } from '../dtos/create-collection.dto';
 import { UpdateCollectionDto } from '../dtos/update-collection.dto';
@@ -15,7 +16,7 @@ import { slugify } from '../../../shared/utils/slugify.util';
 import { CursorPagination } from '../../../shared/decorators/cursor-pagination-params.decorator';
 import { getCursorPaginateData } from '../../../shared/utils/cursor-paginate.util';
 
-const IMAGE_FOLDER = 'collections';
+const IMAGE_FOLDER = StorageFolders.COLLECTION_IMAGE;
 
 @Injectable()
 export class AdminCollectionService {

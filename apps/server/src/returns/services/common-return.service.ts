@@ -21,8 +21,9 @@ import { SystemSettingsService } from '../../settings/services/system-settings.s
 import { Actor } from '../../shared/types/actor.type';
 import { tidy } from '../../shared/utils/money.util';
 import { AdminCreateReturnDto, CreateReturnDto } from '../dtos/returns.dtos';
+import { StorageFolders } from '../../file-management/storage-folders.constant';
 
-const FOLDER = 'order-returns';
+const FOLDER = StorageFolders.ORDER_RETURN;
 
 /** What the customer paid for one line. */
 const linePayable = (i: OrderItem): number => tidy(i.totalProposalPrice ?? i.totalDiscountedPrice ?? i.totalPrice);

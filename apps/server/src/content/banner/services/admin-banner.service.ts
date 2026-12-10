@@ -8,6 +8,7 @@ import {
 import { DatabaseService } from '../../../database/database.service';
 import { FileUploadService } from '../../../file-management/file-upload.service';
 import { FileInfo } from '../../../file-management/types/file-info.type';
+import { StorageFolders } from '../../../file-management/storage-folders.constant';
 import { Banner } from '../../../database/entities/banner/banner.entity';
 import { CursorPagination } from '../../../shared/decorators/cursor-pagination-params.decorator';
 import { getCursorPaginateData } from '../../../shared/utils/cursor-paginate.util';
@@ -22,7 +23,7 @@ import {
   ListBannerQueryDto,
 } from '../dtos/list-banner-query.dto';
 
-const BANNER_FOLDER = 'banners';
+const BANNER_FOLDER = StorageFolders.BANNER_IMAGE;
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 
 export interface BannerFiles {

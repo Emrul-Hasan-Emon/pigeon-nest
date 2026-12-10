@@ -8,8 +8,9 @@ import { PaymentClaimStatus } from '../../database/enums/payment-claim.enum';
 import { AttachmentFileService } from '../../shared/services/attachment-file.service';
 import { moneyGreater, tidy } from '../../shared/utils/money.util';
 import { CreatePaymentClaimDto } from '../dtos/payment-claim.dtos';
+import { StorageFolders } from '../../file-management/storage-folders.constant';
 
-const FOLDER = 'payment-claims';
+const FOLDER = StorageFolders.PAYMENT_CLAIM;
 /** A customer asks to have a cash-on-delivery order marked as paid, once. */
 @Injectable()
 export class UserPaymentClaimService {

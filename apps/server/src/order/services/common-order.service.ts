@@ -51,6 +51,7 @@ import {
   StaffCatalogQueryDto,
 } from '../dtos/order-staff.dtos';
 import { AttachmentFileService, StoredAttachment } from '../../shared/services/attachment-file.service';
+import { StorageFolders } from '../../file-management/storage-folders.constant';
 import { OrderUpdateAttachment } from '../../database/entities/order/order-update-attachment.entity';
 import { OrderRefundStatusHistory } from '../../database/entities/order/order-refund-status-history.entity';
 import { RefundKind, RefundStatus } from '../../database/enums/refund-status.enum';
@@ -144,9 +145,9 @@ export interface StatusChange {
   userId: number | null;
 }
 
-const FOLDER_PAYMENTS = 'order-payments';
+const FOLDER_PAYMENTS = StorageFolders.ORDER_PAYMENT;
 
-const FOLDER_UPDATES = 'order-updates';
+const FOLDER_UPDATES = StorageFolders.ORDER_UPDATE;
 
 // A date-only upper bound means "through the end of that day".
 function upperBound(value: string): Date {
@@ -154,7 +155,7 @@ function upperBound(value: string): Date {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(date.getTime() + 24 * 60 * 60 * 1000 - 1) : date;
 }
 
-const FOLDER_REFUNDS = 'order-refunds';
+const FOLDER_REFUNDS = StorageFolders.ORDER_REFUND;
 
 /** `sellerId` limits it to one seller's orders (a seller); leave it out for an admin. */
 export interface RefundScope {
