@@ -9,11 +9,11 @@ import { CursorPagination } from '../../shared/decorators/cursor-pagination-para
 import { getCursorPaginateData } from '../../shared/utils/cursor-paginate.util';
 import { FileUploadService } from '../../file-management/file-upload.service';
 import { StorageFolders } from '../../file-management/storage-folders.constant';
-import { assertUploadAllowed } from '../../shared/utils/upload-validation.util';
+import { assertFileAllowed } from '../../shared/validation/file-validation.constant';
 import { sellerOpenSql } from '../../shared/utils/shop-break.util';
 import { StorefrontProductService } from '../../storefront/storefront-product.service';
 import { CreateReviewDto, ListProductReviewsQueryDto, ReviewSort, UpdateReviewDto } from '../dtos/review.dtos';
-import { EDIT_WINDOW_DAYS, MAX_IMAGE_BYTES, MAX_REVIEW_IMAGES } from '../review.constants';
+import { EDIT_WINDOW_DAYS, MAX_REVIEW_IMAGES } from '../review.constants';
 import { created, customerActor, CommonReviewService, touched } from './common-review.service';
 
 export interface StoredReviewImage {
@@ -445,10 +445,7 @@ export class UserReviewService {
       throw new BadRequestException(`A review can have at most ${MAX_REVIEW_IMAGES} photos`);
     }
     for (const file of list) {
-      assertUploadAllowed(file, ['image']);
-      if (file.size > MAX_IMAGE_BYTES) {
-        throw new BadRequestException(`Photo "${file.originalname}" is larger than ${MAX_IMAGE_BYTES / 1024 / 1024} MB`);
-      }
+      assertFileAllowed(file, ['image']);
     }
     return list;
   }
