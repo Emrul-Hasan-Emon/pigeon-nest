@@ -3,7 +3,6 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  PayloadTooLargeException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -23,11 +22,10 @@ import { AddressType } from '../../database/enums/address-type.enum';
 import { countryName } from '../../settings/utils/countries';
 import { Actor as AuditActor } from '../../shared/types/actor.type';
 import { CreateAddressDto, UpdateAddressDto } from '../dtos/address.dtos';
-import { assertUploadAllowed } from '../../shared/utils/upload-validation.util';
+import { assertFileAllowed } from '../../shared/validation/file-validation.constant';
 
 export const MAX_ADDRESSES = 20;
 const AVATAR_FOLDER = StorageFolders.USER_AVATAR;
-const AVATAR_MAX_BYTES = 10 * 1024 * 1024;
 
 // Who performed an action; written to the tracker fields.
 export interface Actor {
@@ -98,10 +96,7 @@ export class CommonUserService {
     work: (manager: EntityManager, uploaded?: FileInfo) => Promise<AvatarWork<T>>,
   ): Promise<T> {
     if (avatar) {
-      assertUploadAllowed(avatar, ['image']);
-      if (avatar.size > AVATAR_MAX_BYTES) {
-        throw new PayloadTooLargeException('avatar must be 10MB or smaller');
-      }
+      assertFileAllowed(avatar, ['image']);
     }
 
     let uploaded: FileInfo | undefined;
