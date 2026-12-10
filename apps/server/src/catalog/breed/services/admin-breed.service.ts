@@ -8,6 +8,7 @@ import { ILike, Not } from 'typeorm';
 import { DatabaseService } from '../../../database/database.service';
 import { FileUploadService } from '../../../file-management/file-upload.service';
 import { StorageFolders } from '../../../file-management/storage-folders.constant';
+import { assertFileAllowed } from '../../../shared/validation/file-validation.constant';
 import { Breed } from '../../../database/entities/breed/breed.entity';
 import { CreateBreedDto } from '../dtos/create-breed.dto';
 import { UpdateBreedDto } from '../dtos/update-breed.dto';
@@ -81,6 +82,7 @@ export class AdminBreedService {
     });
 
     if (image) {
+      assertFileAllowed(image, ['image']);
       const fileInfo = await this.fileUploadService.uploadFile(
         image,
         IMAGE_FOLDER,
@@ -126,6 +128,7 @@ export class AdminBreedService {
     }
 
     if (image) {
+      assertFileAllowed(image, ['image']);
       if (breed.imagePath) {
         await this.fileUploadService.removeFile(breed.imagePath);
       }

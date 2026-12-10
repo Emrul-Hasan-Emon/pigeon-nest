@@ -27,6 +27,9 @@ import { ListBreedQueryDto } from '../dtos/list-breed-query.dto';
 import { BreedTreeQueryDto } from '../dtos/breed-tree-query.dto';
 import { PickQueryDto } from '../../shared/pick-query.dto';
 import { AdminAuthGuard } from '../../../auth/guards/admin-auth.guard';
+import { FileSizeLimits } from '../../../shared/validation/file-validation.constant';
+
+const IMAGE_FILE = FileInterceptor('image', { limits: { fileSize: FileSizeLimits.image } });
 
 @UseGuards(AdminAuthGuard)
 @Controller({ path: 'api/admin/breeds', version: '1' })
@@ -60,7 +63,7 @@ export class AdminBreedController {
   }
 
   @Post()
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(IMAGE_FILE)
   create(
     @Body() dto: CreateBreedDto,
     @UploadedFile() image?: Express.Multer.File,
@@ -69,7 +72,7 @@ export class AdminBreedController {
   }
 
   @Patch(':id')
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(IMAGE_FILE)
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateBreedDto,
