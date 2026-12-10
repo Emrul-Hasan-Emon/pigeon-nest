@@ -95,6 +95,18 @@ lib/features/<feature>/
 | Offline bar and read retry | `core/network/`, `core/api/api_client.dart` | | | done |
 | App name, icon, splash screen | `assets/brand/` | | | done |
 
+### Matching the website (phase 8)
+
+| Feature | Folder | Server routes | Website page | Status |
+|---|---|---|---|---|
+| Bird details on a product (ring, age, vaccine, parents, bloodline and health notes) | `features/product_detail/widgets/bird_panels.dart` | `GET /products/:id` (`bird`, `skus[].bird`) | `/products/[idSlug]` | done |
+| Price range and "Vaccinated only" filters | `features/catalog/` | `GET /products` (`minPrice`, `maxPrice`, `vaccinated`) | `/products` | done |
+| Wishlist search and filters (availability, seller, price) | `features/wishlist/` | `GET /wishlist` (`search`, `inStock`, `sellerId`, `minPrice`, `maxPrice`) | `/wishlist` | done |
+| Seller reviews page, share a seller | `features/reviews/ui/seller_reviews_screen.dart`, `features/sellers/` | `GET /review/seller/:id`, `GET /sellers/:id` | `/sellers/[id]` | done |
+| Payment details and refund panel on an order | `features/orders/ui/order_money_sections.dart` | `GET /order/:id` (`payments`, `paymentHistory`, `refunds`) | `/orders/[id]` | done |
+| Cart count on the Cart tab | `features/home/ui/home_shell.dart` | `GET /carts` | header cart icon | done |
+| "Sell on The Pigeon Market" and seller sign-in links, share | `shared/widgets/open_web.dart`, `core/config/app_config.dart` (`WEB_BASE_URL`) | | header link | done |
+
 ## Shared parts
 
 Built in phase 0 and used by many features. Add each one here when it is created.
