@@ -9,6 +9,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/media/image_picker_helper.dart';
+import '../../../shared/media/upload_limits.dart';
 import '../../../shared/widgets/access_banner.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
@@ -93,7 +94,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ? null
                       : () async {
                           final file = await ImagePickerHelper.pickFromGallery();
-                          if (file != null) setState(() => _avatar = file);
+                          if (file == null) return;
+                          final maxBytes = (await UploadLimitsService.fetch()).forKind('image');
+                          final size = await File(file.path).length();
+                          if (size > maxBytes) {
+                            setState(() => _error = oversizeMessage(file.name, size, maxBytes));
+                            return;
+                          }
+                          setState(() => _avatar = file);
                         },
                   child: CircleAvatar(
                     radius: 48,

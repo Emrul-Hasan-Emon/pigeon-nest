@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/format/money.dart';
 import '../../../shared/media/image_picker_helper.dart';
+import '../../../shared/media/upload_limits.dart';
 import '../../../shared/widgets/catalogue_plate.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
@@ -38,7 +39,22 @@ class _RequestReturnScreenState extends ConsumerState<RequestReturnScreen> {
 
   Future<void> _addPhoto() async {
     final files = await ImagePickerHelper.pickMultipleFromGallery(limit: 5 - _files.length);
-    setState(() => _files.addAll(files));
+    if (files.isEmpty) return;
+    final maxBytes = (await UploadLimitsService.fetch()).forKind('image');
+    final accepted = <XFile>[];
+    String? oversize;
+    for (final f in files) {
+      final size = await File(f.path).length();
+      if (size > maxBytes) {
+        oversize ??= oversizeMessage(f.name, size, maxBytes);
+      } else {
+        accepted.add(f);
+      }
+    }
+    setState(() {
+      _files.addAll(accepted);
+      _error = oversize ?? _error;
+    });
   }
 
   Future<void> _submit(ReturnEligibility e) async {

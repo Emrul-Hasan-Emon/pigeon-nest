@@ -11,6 +11,7 @@ import '../../../shared/format/date_format.dart';
 import '../../../shared/format/money.dart';
 import '../../../shared/format/text.dart';
 import '../../../shared/media/image_picker_helper.dart';
+import '../../../shared/media/upload_limits.dart';
 import '../../../shared/widgets/catalogue_plate.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
@@ -236,7 +237,14 @@ class _PaymentClaimSheetState extends ConsumerState<_PaymentClaimSheet> {
 
   Future<void> _addPhoto() async {
     final file = await ImagePickerHelper.pickFromGallery();
-    if (file != null) setState(() => _files.add(file));
+    if (file == null) return;
+    final maxBytes = (await UploadLimitsService.fetch()).forKind('image');
+    final size = await File(file.path).length();
+    if (size > maxBytes) {
+      setState(() => _error = oversizeMessage(file.name, size, maxBytes));
+      return;
+    }
+    setState(() => _files.add(file));
   }
 
   Future<void> _submit() async {
