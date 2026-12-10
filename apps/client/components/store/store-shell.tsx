@@ -61,7 +61,7 @@ function CategoryBar() {
 
   const link = 'shrink-0 rounded-full px-3 py-1 text-[13px] text-white/70 transition-colors hover:bg-white/10 hover:text-white';
   return (
-    <nav aria-label="Categories" className="border-t border-white/10">
+    <nav aria-label="Categories" className="hidden border-t border-white/10 md:block">
       <div className="store-scroll mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 sm:px-6">
         <Link href="/products" className={`${link} font-medium text-white`}>All products</Link>
         <Link href="/sellers" className={`${link} font-medium text-white`}>Sellers</Link>
@@ -111,7 +111,7 @@ export function StoreHeader() {
           <Link
             href="/cart"
             aria-label={`Your carts, ${summary.itemCount} ${summary.itemCount === 1 ? 'item' : 'items'}`}
-            className="relative mr-1 flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            className="relative mr-1 hidden h-9 w-9 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white md:flex"
           >
             <ShoppingBag className="h-5 w-5" aria-hidden />
             {summary.itemCount > 0 && (
@@ -130,12 +130,12 @@ export function StoreHeader() {
             Sell on The Pigeon Market
           </Link>
           {signedIn ? (
-            <Link href="/user/profile" className="rounded-full bg-white px-4 py-1.5 font-medium text-st-ink transition-colors hover:bg-white/85">
+            <Link href="/user/profile" className="hidden rounded-full bg-white px-4 py-1.5 font-medium text-st-ink transition-colors hover:bg-white/85 md:block">
               My account
             </Link>
           ) : (
             <>
-              <Link href="/user/login" className="rounded-full px-3 py-1.5 text-white/75 transition-colors hover:text-white">
+              <Link href="/user/login" className="hidden rounded-full px-3 py-1.5 text-white/75 transition-colors hover:text-white md:block">
                 Sign in
               </Link>
               <Link href="/user/register" className="hidden rounded-full bg-white px-4 py-1.5 font-medium text-st-ink transition-colors hover:bg-white/85 sm:block">
@@ -157,7 +157,7 @@ function Year() {
 
 export function StoreFooter() {
   return (
-    <footer className="mt-12 bg-st-ink text-white/70">
+    <footer className="mt-12 hidden bg-st-ink text-white/70 md:block">
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 md:flex-row md:items-start md:justify-between">
         <div className="max-w-xs">
           <Wordmark className="text-white" />
