@@ -7,15 +7,17 @@ import { createBanner, updateBanner } from '@/lib/api/banners';
 import { ApiError } from '@/lib/api/http';
 import { fromLocalInput, toLocalInput } from '@/lib/datetime';
 import { useToast } from '@/components/ui/toast';
+import { oversizeMessage, useUploadLimits } from '@/lib/upload-limits';
 import { BANNER_POSITIONS, type Banner, type BannerPosition } from '@/types/banner';
 
 const fieldClass =
   'mt-1 w-full rounded-md border border-input px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none';
-const MAX_BYTES = 10 * 1024 * 1024;
 
 export function BannerForm({ banner }: { banner?: Banner }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const { limits } = useUploadLimits();
+  const maxBytes = limits.image;
   const isEdit = banner !== undefined;
 
   const [title, setTitle] = useState(banner?.title ?? '');
@@ -41,8 +43,8 @@ export function BannerForm({ banner }: { banner?: Banner }) {
   function pick(setter: (f: File | null) => void) {
     return (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0] ?? null;
-      if (file && file.size > MAX_BYTES) {
-        setError('Images must be 10MB or smaller.');
+      if (file && file.size > maxBytes) {
+        setError(oversizeMessage(file.name, file.size, maxBytes));
         return;
       }
       setError(null);
