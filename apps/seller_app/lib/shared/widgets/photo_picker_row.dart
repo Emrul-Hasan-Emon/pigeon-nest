@@ -13,9 +13,10 @@ class PhotoPickerRow extends StatelessWidget {
   final ValueChanged<List<XFile>> onChanged;
   final int max;
 
-  Future<void> _add() async {
-    final picked = await ImagePickerHelper.pickMultipleFromGallery(limit: max - files.length);
-    onChanged([...files, ...picked.take(max - files.length)]);
+  Future<void> _add(BuildContext context) async {
+    final (picked, error) = await ImagePickerHelper.pickMultipleFromGalleryChecked(limit: max - files.length);
+    if (error != null && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+    if (picked.isNotEmpty) onChanged([...files, ...picked.take(max - files.length)]);
   }
 
   @override
@@ -34,7 +35,7 @@ class PhotoPickerRow extends StatelessWidget {
           ]),
         if (files.length < max)
           InkWell(
-            onTap: _add,
+            onTap: () => _add(context),
             child: Container(
               width: 80,
               height: 80,

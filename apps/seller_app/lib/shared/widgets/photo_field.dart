@@ -18,8 +18,9 @@ class PhotoField extends StatelessWidget {
   final ValueChanged<XFile> onPicked;
   final bool round;
 
-  Future<void> _pick() async {
-    final file = await ImagePickerHelper.pickFromGallery();
+  Future<void> _pick(BuildContext context) async {
+    final (file, error) = await ImagePickerHelper.pickFromGalleryChecked();
+    if (error != null && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
     if (file != null) onPicked(file);
   }
 
@@ -40,7 +41,7 @@ class PhotoField extends StatelessWidget {
         Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: AppSpacing.s),
         InkWell(
-          onTap: _pick,
+          onTap: () => _pick(context),
           borderRadius: BorderRadius.circular(round ? 999 : 12),
           child: Container(
             height: round ? 120 : 150,

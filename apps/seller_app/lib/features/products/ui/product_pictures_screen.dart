@@ -72,7 +72,8 @@ class _ProductPicturesScreenState extends ConsumerState<ProductPicturesScreen> {
                     onPressed: _busy
                         ? null
                         : () async {
-                            final f = await ImagePickerHelper.pickFromGallery();
+                            final (f, error) = await ImagePickerHelper.pickFromGalleryChecked();
+                            if (error != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
                             if (f != null) await _run(() => repo.updateMedia(p.row.id, thumbnail: f));
                           },
                     child: Text(p.row.thumbnailUrl == null ? 'Add main picture' : 'Change'),
@@ -105,7 +106,8 @@ class _ProductPicturesScreenState extends ConsumerState<ProductPicturesScreen> {
                   onTap: _busy
                       ? null
                       : () async {
-                          final files = await ImagePickerHelper.pickMultipleFromGallery(limit: 20 - p.media.length);
+                          final (files, error) = await ImagePickerHelper.pickMultipleFromGalleryChecked(limit: 20 - p.media.length);
+                          if (error != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
                           if (files.isNotEmpty) await _run(() => repo.updateMedia(p.row.id, add: files));
                         },
                   child: Container(

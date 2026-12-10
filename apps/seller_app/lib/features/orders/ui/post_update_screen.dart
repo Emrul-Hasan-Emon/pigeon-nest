@@ -33,8 +33,11 @@ class _PostUpdateScreenState extends ConsumerState<PostUpdateScreen> {
   }
 
   Future<void> _add() async {
-    final picked = await ImagePickerHelper.pickMultipleFromGallery(limit: 10 - _files.length);
-    setState(() => _files.addAll(picked.take(10 - _files.length)));
+    final (picked, error) = await ImagePickerHelper.pickMultipleFromGalleryChecked(limit: 10 - _files.length);
+    setState(() {
+      _files.addAll(picked.take(10 - _files.length));
+      if (error != null) _error = error;
+    });
   }
 
   Future<void> _post() async {

@@ -241,7 +241,8 @@ class _ParentBoxState extends ConsumerState<_ParentBox> {
           Row(children: [
             InkWell(
               onTap: () async {
-                final f = await ImagePickerHelper.pickFromGallery();
+                final (f, error) = await ImagePickerHelper.pickFromGalleryChecked();
+                if (error != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
                 if (f != null) setState(() => _image = f);
               },
               child: _image != null ? const SizedBox(width: 64, height: 64, child: Icon(Icons.check_circle, color: AppTheme.success)) : ImageThumb(widget.current?.imageUrl, size: 64),

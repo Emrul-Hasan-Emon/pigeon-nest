@@ -42,11 +42,11 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
   }
 
   Future<void> _add() async {
-    final picked = await ImagePickerHelper.pickMultipleFromGallery(limit: 10 - _files.length);
-    // A picture is there now, so the old "add a picture" message no longer applies.
+    final (picked, error) = await ImagePickerHelper.pickMultipleFromGalleryChecked(limit: 10 - _files.length);
+    // A picture is there now, so the old "add a picture" message no longer applies — unless the pick itself failed.
     setState(() {
       _files.addAll(picked.take(10 - _files.length));
-      _error = null;
+      _error = error;
     });
   }
 

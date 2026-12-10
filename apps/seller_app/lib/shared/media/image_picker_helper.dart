@@ -1,5 +1,7 @@
 import 'package:image_picker/image_picker.dart';
 
+import 'upload_limits.dart';
+
 /// Picking a picture, one place, so every screen asks the same way (and the
 /// same compression) whether it is a shop logo, a product photo or an ID image.
 class ImagePickerHelper {
@@ -16,4 +18,41 @@ class ImagePickerHelper {
   /// Several pictures at once, e.g. a product's media gallery.
   static Future<List<XFile>> pickMultipleFromGallery({int imageQuality = 85, int? limit}) =>
       _picker.pickMultiImage(imageQuality: imageQuality, limit: limit);
+
+  /// Same as [pickFromGallery], but rejects the pick up front when it is over the server's
+  /// size limit for [kind] — nothing is returned, and [error] explains why.
+  static Future<(XFile? file, String? error)> pickFromGalleryChecked({int imageQuality = 85, String kind = 'image'}) async {
+    final file = await pickFromGallery(imageQuality: imageQuality);
+    if (file == null) return (null, null);
+    final error = await _oversizeError(file, kind);
+    return error == null ? (file, null) : (null, error);
+  }
+
+  /// Same as [pickMultipleFromGallery], but drops whichever picked files are over the server's
+  /// size limit for [kind] — the rest are kept, and [error] (if any) names what was dropped.
+  static Future<(List<XFile> files, String? error)> pickMultipleFromGalleryChecked({int imageQuality = 85, int? limit, String kind = 'image'}) async {
+    final picked = await pickMultipleFromGallery(imageQuality: imageQuality, limit: limit);
+    if (picked.isEmpty) return (picked, null);
+    final kept = <XFile>[];
+    final rejected = <String>[];
+    for (final file in picked) {
+      final error = await _oversizeError(file, kind);
+      if (error == null) {
+        kept.add(file);
+      } else {
+        rejected.add(error);
+      }
+    }
+    if (rejected.isEmpty) return (kept, null);
+    final message = rejected.length == 1 ? rejected.first : '${rejected.length} pictures are too large (the limit here is ${UploadLimits.formatMb(UploadLimits.limitFor(kind))}).';
+    return (kept, message);
+  }
+
+  static Future<String?> _oversizeError(XFile file, String kind) async {
+    await UploadLimits.ensureLoaded();
+    final max = UploadLimits.limitFor(kind);
+    final size = await file.length();
+    if (size <= max) return null;
+    return UploadLimits.oversizeMessage(file.name, size, max);
+  }
 }
