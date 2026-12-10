@@ -25,6 +25,9 @@ import { CreateCollectionDto } from '../dtos/create-collection.dto';
 import { UpdateCollectionDto } from '../dtos/update-collection.dto';
 import { ListCollectionQueryDto } from '../dtos/list-collection-query.dto';
 import { AdminAuthGuard } from '../../../auth/guards/admin-auth.guard';
+import { FileSizeLimits } from '../../../shared/validation/file-validation.constant';
+
+const IMAGE_FILE = FileInterceptor('image', { limits: { fileSize: FileSizeLimits.image } });
 
 @UseGuards(AdminAuthGuard)
 @Controller({ path: 'api/admin/collections', version: '1' })
@@ -50,7 +53,7 @@ export class AdminCollectionController {
   }
 
   @Post()
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(IMAGE_FILE)
   create(
     @Body() dto: CreateCollectionDto,
     @UploadedFile() image?: Express.Multer.File,
@@ -59,7 +62,7 @@ export class AdminCollectionController {
   }
 
   @Patch(':id')
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(IMAGE_FILE)
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateCollectionDto,
