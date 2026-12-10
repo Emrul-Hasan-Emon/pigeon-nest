@@ -269,6 +269,49 @@ class SkuVariant {
   factory SkuVariant.fromJson(Map<String, dynamic> json) => SkuVariant(attributeId: json['attributeId'] as int, valueId: json['valueId'] as int);
 }
 
+/// A sire or dam: name and ring number, and an optional photo.
+class BirdParent {
+  BirdParent({this.name, this.ringNumber, this.imageUrl});
+  final String? name, ringNumber, imageUrl;
+
+  factory BirdParent.fromJson(Map<String, dynamic> j) => BirdParent(name: j['name'] as String?, ringNumber: j['ringNumber'] as String?, imageUrl: _media(j['imageUrl'] as String?));
+}
+
+/// What the seller says about the birds of a product (the same for every option).
+class ProductBird {
+  ProductBird({this.breed, this.bloodline, this.bloodlineNote, this.vaccinationNote, this.healthNote, this.raceRecord});
+  final String? breed, bloodline, bloodlineNote, vaccinationNote, healthNote, raceRecord;
+
+  bool get isEmpty => [breed, bloodline, bloodlineNote, vaccinationNote, healthNote, raceRecord].every((v) => v == null || v.isEmpty);
+
+  factory ProductBird.fromJson(Map<String, dynamic> j) => ProductBird(
+        breed: j['breed'] as String?,
+        bloodline: j['bloodline'] as String?,
+        bloodlineNote: j['bloodlineNote'] as String?,
+        vaccinationNote: j['vaccinationNote'] as String?,
+        healthNote: j['healthNote'] as String?,
+        raceRecord: j['raceRecord'] as String?,
+      );
+}
+
+/// What the seller says about the one bird an option sells.
+class SkuBird {
+  SkuBird({this.ringNumber, this.hatchDate, this.vaccineName, this.vaccinatedOn, this.sire, this.dam});
+  final String? ringNumber, hatchDate, vaccineName, vaccinatedOn;
+  final BirdParent? sire, dam;
+
+  bool get isEmpty => ringNumber == null && hatchDate == null && vaccineName == null && vaccinatedOn == null && sire == null && dam == null;
+
+  factory SkuBird.fromJson(Map<String, dynamic> j) => SkuBird(
+        ringNumber: j['ringNumber'] as String?,
+        hatchDate: j['hatchDate'] as String?,
+        vaccineName: j['vaccineName'] as String?,
+        vaccinatedOn: j['vaccinatedOn'] as String?,
+        sire: j['sire'] is Map<String, dynamic> ? BirdParent.fromJson(j['sire'] as Map<String, dynamic>) : null,
+        dam: j['dam'] is Map<String, dynamic> ? BirdParent.fromJson(j['dam'] as Map<String, dynamic>) : null,
+      );
+}
+
 class ProductSku {
   ProductSku({
     required this.id,
@@ -282,6 +325,7 @@ class ProductSku {
     required this.isDefault,
     required this.acceptProposals,
     required this.variants,
+    this.bird,
   });
   final int id;
   final String sku;
@@ -294,6 +338,7 @@ class ProductSku {
   final bool isDefault;
   final bool acceptProposals;
   final List<SkuVariant> variants;
+  final SkuBird? bird;
 
   factory ProductSku.fromJson(Map<String, dynamic> json) => ProductSku(
         id: json['id'] as int,
@@ -307,6 +352,7 @@ class ProductSku {
         acceptProposals: json['acceptProposals'] as bool? ?? false,
         isDefault: json['isDefault'] as bool? ?? false,
         variants: (json['variants'] as List).cast<Map<String, dynamic>>().map(SkuVariant.fromJson).toList(),
+        bird: json['bird'] is Map<String, dynamic> ? SkuBird.fromJson(json['bird'] as Map<String, dynamic>) : null,
       );
 
   int? valueFor(int attributeId) => variants.where((v) => v.attributeId == attributeId).map((v) => v.valueId).firstOrNull;
@@ -335,6 +381,7 @@ class ProductDetail {
     required this.ratingCount,
     required this.breed,
     required this.bloodline,
+    required this.bird,
     required this.breadcrumb,
     required this.seller,
     required this.sellerId,
@@ -351,6 +398,7 @@ class ProductDetail {
   final int ratingCount;
   final String? breed;
   final String? bloodline;
+  final ProductBird bird;
   final List<Crumb> breadcrumb;
   final String seller;
   final int sellerId;
@@ -371,6 +419,7 @@ class ProductDetail {
       ratingCount: (json['ratingCount'] as num?)?.toInt() ?? 0,
       breed: bird?['breed'] as String?,
       bloodline: bird?['bloodline'] as String?,
+      bird: ProductBird.fromJson(bird ?? const {}),
       breadcrumb: (json['breadcrumb'] as List).cast<Map<String, dynamic>>().map(Crumb.fromJson).toList(),
       seller: sellerJson['name'] as String,
       sellerId: sellerJson['id'] as int,
@@ -401,7 +450,7 @@ extension ProductSortKey on ProductSort {
 }
 
 class ProductQuery {
-  const ProductQuery({this.search, this.categoryId, this.collectionId, this.sellerId, this.featured, this.breed, this.bloodline, this.sort = ProductSort.newest});
+  const ProductQuery({this.search, this.categoryId, this.collectionId, this.sellerId, this.featured, this.breed, this.bloodline, this.minPrice, this.maxPrice, this.vaccinated, this.sort = ProductSort.newest});
   final String? search;
   final int? categoryId;
   final int? collectionId;
@@ -409,7 +458,13 @@ class ProductQuery {
   final bool? featured;
   final String? breed;
   final String? bloodline;
+  final num? minPrice;
+  final num? maxPrice;
+  final bool? vaccinated;
   final ProductSort sort;
+
+  /// How many filters from the filter sheet are on (the sheet's button shows it).
+  int get filterCount => [breed, bloodline, minPrice ?? maxPrice, vaccinated == true ? true : null].where((v) => v != null).length;
 
   Map<String, dynamic> toQuery(int page) => {
         'page': page,
@@ -421,6 +476,9 @@ class ProductQuery {
         if (featured != null) 'featured': featured,
         if (breed != null) 'breed': breed,
         if (bloodline != null) 'bloodline': bloodline,
+        if (minPrice != null) 'minPrice': minPrice,
+        if (maxPrice != null) 'maxPrice': maxPrice,
+        if (vaccinated == true) 'vaccinated': true,
         'sort': sort.key,
       };
 
@@ -432,6 +490,24 @@ class ProductQuery {
         featured: featured,
         breed: breed ?? this.breed,
         bloodline: bloodline ?? this.bloodline,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        vaccinated: vaccinated,
         sort: sort ?? this.sort,
+      );
+
+  /// The same query with the sheet's filters replaced (not merged): what the sheet answers with.
+  ProductQuery withFilters({String? breed, String? bloodline, num? minPrice, num? maxPrice, bool vaccinated = false}) => ProductQuery(
+        search: search,
+        categoryId: categoryId,
+        collectionId: collectionId,
+        sellerId: sellerId,
+        featured: featured,
+        breed: breed,
+        bloodline: bloodline,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        vaccinated: vaccinated ? true : null,
+        sort: sort,
       );
 }

@@ -17,6 +17,7 @@ import '../../wishlist/widgets/wishlist_heart.dart';
 import '../../catalog/data/storefront_api.dart';
 import '../../catalog/data/storefront_models.dart';
 import '../../catalog/widgets/product_tile.dart';
+import '../widgets/bird_panels.dart';
 
 final productDetailProvider = FutureProvider.family<ProductDetail, int>((ref, id) => ref.read(storefrontApiProvider).product(id));
 
@@ -209,12 +210,14 @@ class _DetailState extends ConsumerState<_Detail> {
             OutlinedButton.icon(onPressed: _makeOffer, icon: const Icon(Icons.local_offer_outlined), label: const Text('Propose a price')),
           ],
         ],
+        SelectedBird(bird: _sku.bird),
         if (p.description != null) ...[
           const SizedBox(height: AppSpacing.l),
           Text('Description', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: AppSpacing.xs),
           Text(p.description!),
         ],
+        AboutBird(bird: p.bird),
         const SizedBox(height: AppSpacing.l),
         GestureDetector(
           onTap: () => context.push('/sellers/${p.sellerId}'),
