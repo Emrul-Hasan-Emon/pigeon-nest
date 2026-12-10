@@ -34,12 +34,16 @@ import { SellerOnboardingQueryDto } from '../dtos/seller-onboarding-query.dto';
 import { UpdateSellerDto } from '../dtos/update-seller.dto';
 import { AdminSellerService } from '../services/admin-seller.service';
 import { CommonSellerService } from '../services/common-seller.service';
+import { FileSizeLimits } from '../../shared/validation/file-validation.constant';
 
-const SELLER_FILE_FIELDS = FileFieldsInterceptor([
-  { name: 'avatar', maxCount: 1 },
-  { name: 'nidFrontImage', maxCount: 1 },
-  { name: 'nidBackImage', maxCount: 1 },
-]);
+const SELLER_FILE_FIELDS = FileFieldsInterceptor(
+  [
+    { name: 'avatar', maxCount: 1 },
+    { name: 'nidFrontImage', maxCount: 1 },
+    { name: 'nidBackImage', maxCount: 1 },
+  ],
+  { limits: { fileSize: FileSizeLimits.image, files: 3 } },
+);
 
 interface SellerFiles {
   avatar?: Express.Multer.File[];
