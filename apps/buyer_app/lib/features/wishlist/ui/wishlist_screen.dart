@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +14,7 @@ import '../../../shared/widgets/loading_view.dart';
 import '../data/wishlist_api.dart';
 import '../data/wishlist_models.dart';
 import '../state/wishlist_ids_controller.dart';
+import 'wishlist_filter_sheet.dart';
 
 class WishlistScreen extends ConsumerStatefulWidget {
   const WishlistScreen({super.key});
@@ -21,16 +24,40 @@ class WishlistScreen extends ConsumerStatefulWidget {
 }
 
 class _WishlistScreenState extends ConsumerState<WishlistScreen> {
+  WishlistFilter _filter = const WishlistFilter();
+  // The sellers seen so far, so the filter sheet can offer them even after the list is narrowed.
+  final _sellers = <int, String>{};
+  Timer? _debounce;
+
   late final _list = paging.CursorListController<WishlistItem>((cursor) async {
-    final page = await ref.read(wishlistApiProvider).list(cursor: cursor == null ? null : int.parse(cursor));
+    final page = await ref.read(wishlistApiProvider).list(cursor: cursor == null ? null : int.parse(cursor), filter: _filter);
+    for (final i in page.results) {
+      if (i.sellerId != null && i.sellerName != null) _sellers[i.sellerId!] = i.sellerName!;
+    }
     return paging.CursorResult(items: page.results, nextCursor: page.nextCursor?.toString());
   })
     ..loadFirst();
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _list.dispose();
     super.dispose();
+  }
+
+  void _apply(WishlistFilter next) {
+    setState(() => _filter = next);
+    _list.loadFirst();
+  }
+
+  Future<void> _openFilters() async {
+    final result = await showModalBottomSheet<WishlistFilter>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => WishlistFilterSheet(current: _filter, sellers: Map.of(_sellers)),
+    );
+    if (result != null) _apply(result);
   }
 
   Future<void> _remove(WishlistItem item) async {
@@ -41,13 +68,27 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Wishlist')),
-      body: ListenableBuilder(
+      appBar: AppBar(
+        title: const Text('Wishlist'),
+        actions: [IconButton(onPressed: _openFilters, tooltip: 'Filters', icon: Badge(isLabelVisible: _filter.count > 0, label: Text('${_filter.count}'), child: const Icon(Icons.tune)))],
+      ),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.m, AppSpacing.s, AppSpacing.m, 0),
+          child: TextField(
+            decoration: const InputDecoration(hintText: 'Search your wishlist', prefixIcon: Icon(Icons.search), isDense: true),
+            onChanged: (v) {
+              _debounce?.cancel();
+              _debounce = Timer(const Duration(milliseconds: 350), () => _apply(_filter.copyWith(search: v.trim())));
+            },
+          ),
+        ),
+        Expanded(child: ListenableBuilder(
         listenable: _list,
         builder: (context, _) {
           if (_list.loading && _list.items.isEmpty) return const LoadingView();
           if (_list.error != null && _list.items.isEmpty) return ErrorView(message: _list.error!, onRetry: _list.loadFirst);
-          if (_list.items.isEmpty) return const EmptyView(message: 'Nothing saved yet.', icon: Icons.favorite_border);
+          if (_list.items.isEmpty) return EmptyView(message: _filter.any ? 'No saved birds match these filters.' : 'Nothing saved yet.', icon: Icons.favorite_border);
           return NotificationListener<ScrollNotification>(
             onNotification: (n) {
               if (n.metrics.pixels > n.metrics.maxScrollExtent - 300) _list.loadMore();
@@ -68,7 +109,8 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
             ),
           );
         },
-      ),
+      )),
+      ]),
     );
   }
 }

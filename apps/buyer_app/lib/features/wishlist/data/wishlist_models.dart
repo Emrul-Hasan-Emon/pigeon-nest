@@ -3,12 +3,13 @@ import '../../../core/config/app_config.dart';
 String? _media(String? url) => url == null ? null : AppConfig.mediaUrl(url);
 
 class WishlistItem {
-  WishlistItem({required this.id, required this.productId, required this.name, required this.slug, required this.thumbnailUrl, required this.sellerName, required this.price, required this.stock, required this.availability});
+  WishlistItem({required this.id, required this.productId, required this.name, required this.slug, required this.thumbnailUrl, required this.sellerId, required this.sellerName, required this.price, required this.stock, required this.availability});
   final int id;
   final int productId;
   final String? name;
   final String? slug;
   final String? thumbnailUrl;
+  final int? sellerId;
   final String? sellerName;
   final num? price;
   final int stock;
@@ -24,6 +25,7 @@ class WishlistItem {
       name: json['name'] as String?,
       slug: json['slug'] as String?,
       thumbnailUrl: _media(json['thumbnailUrl'] as String?),
+      sellerId: (seller?['id'] as num?)?.toInt(),
       sellerName: seller?['name'] as String?,
       price: json['price'] as num?,
       stock: (json['stock'] as num?)?.toInt() ?? 0,
