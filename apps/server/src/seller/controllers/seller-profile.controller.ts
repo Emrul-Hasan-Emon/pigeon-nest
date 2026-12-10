@@ -23,6 +23,7 @@ import { SellingSwitchDto } from '../dtos/shop-break.dto';
 import { UpdateSellerProfileDto } from '../dtos/update-seller-profile.dto';
 import { ChangeSellerPasswordDto } from '../dtos/change-seller-password.dto';
 import { SellerAuthGuard } from '../../auth/guards/seller-auth.guard';
+import { FileSizeLimits } from '../../shared/validation/file-validation.constant';
 
 const PROFILE_FILES = FileFieldsInterceptor(
   [
@@ -30,7 +31,7 @@ const PROFILE_FILES = FileFieldsInterceptor(
     { name: 'nidFrontImage', maxCount: 1 },
     { name: 'nidBackImage', maxCount: 1 },
   ],
-  { limits: { fileSize: 10 * 1024 * 1024, files: 3 } },
+  { limits: { fileSize: FileSizeLimits.image, files: 3 } },
 );
 
 interface ProfileFiles {
