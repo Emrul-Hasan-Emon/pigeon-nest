@@ -8,6 +8,7 @@ import { ILike, Not } from 'typeorm';
 import { DatabaseService } from '../../../database/database.service';
 import { FileUploadService } from '../../../file-management/file-upload.service';
 import { StorageFolders } from '../../../file-management/storage-folders.constant';
+import { assertFileAllowed } from '../../../shared/validation/file-validation.constant';
 import { Category } from '../../../database/entities/category/category.entity';
 import { CreateCategoryDto } from '../dtos/create-category.dto';
 import { UpdateCategoryDto } from '../dtos/update-category.dto';
@@ -68,6 +69,7 @@ export class AdminCategoryService {
     });
 
     if (image) {
+      assertFileAllowed(image, ['image']);
       const fileInfo = await this.fileUploadService.uploadFile(
         image,
         IMAGE_FOLDER,
@@ -112,6 +114,7 @@ export class AdminCategoryService {
     }
 
     if (image) {
+      assertFileAllowed(image, ['image']);
       if (category.imagePath) {
         await this.fileUploadService.removeFile(category.imagePath);
       }
