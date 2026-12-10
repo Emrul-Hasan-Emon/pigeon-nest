@@ -12,6 +12,7 @@ import type { Product, ProductListResponse, SellerProductListParams } from '@/ty
 import type { CategoryTreeNode } from '@/types/category';
 import type { CollectionListResponse } from '@/types/collection';
 import type { AttributeListResponse } from '@/types/attribute';
+import type { BreedOption } from '@/types/breed';
 import type { BulkProductPayload, BulkProductResult } from '@/types/product';
 
 // The seller's own products. A seller cannot send sellerId, isFeatured,
@@ -56,6 +57,10 @@ export function getSellerCategoryTree() {
 
 export function listSellerCollections() {
   return sellerHttp.get<CollectionListResponse>(ENDPOINTS.seller.catalog.collections, { limit: 100 });
+}
+
+export function listSellerBreeds() {
+  return sellerHttp.get<BreedOption[]>(ENDPOINTS.seller.catalog.breeds);
 }
 
 export function listSellerAttributes() {

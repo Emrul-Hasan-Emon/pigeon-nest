@@ -14,12 +14,15 @@ import {
 } from '@/lib/api/products';
 import { getCategoryTree } from '@/lib/api/categories';
 import { listCollections } from '@/lib/api/collections';
+import { listBreedOptions } from '@/lib/api/breeds';
+import type { BreedOption } from '@/types/breed';
 import { listAttributes } from '@/lib/api/attributes';
 import {
   createMyProduct,
   getMyProduct,
   getSellerCategoryTree,
   listSellerAttributes,
+  listSellerBreeds,
   listSellerCollections,
   removeMyProductParent,
   saveMyProductParent,
@@ -51,6 +54,7 @@ export interface ProductPortal {
   copy(id: number): Promise<Product>;
   updateMedia(id: number, payload: ProductMediaFilesPayload): Promise<Product>;
   categoryTree(): Promise<CategoryTreeNode[]>;
+  breeds(): Promise<BreedOption[]>;
   collections(): Promise<Collection[]>;
   attributes(): Promise<Attribute[]>;
   /** Adds or changes the father or mother of one option. Answers with the whole product. */
@@ -69,6 +73,7 @@ export const adminProductPortal: ProductPortal = {
   copy: copyProduct,
   updateMedia: updateProductMediaFiles,
   categoryTree: () => getCategoryTree(),
+  breeds: listBreedOptions,
   collections: () => listCollections({ isActive: true, limit: 100 }).then((r) => r.results),
   attributes: () => listAttributes({ isActive: true, limit: 100 }).then((r) => r.results),
   saveParent: saveSkuParent,
@@ -86,6 +91,7 @@ export const sellerProductPortal: ProductPortal = {
   copy: copyMyProduct,
   updateMedia: updateMyProductMediaFiles,
   categoryTree: getSellerCategoryTree,
+  breeds: listSellerBreeds,
   collections: () => listSellerCollections().then((r) => r.results),
   attributes: () => listSellerAttributes().then((r) => r.results),
   saveParent: saveMyProductParent,
