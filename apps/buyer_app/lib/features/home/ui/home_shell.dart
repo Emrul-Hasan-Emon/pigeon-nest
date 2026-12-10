@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/open_web.dart';
 import '../../account/ui/profile_screen.dart';
+import '../../cart/state/carts_controller.dart';
 import '../../cart/ui/cart_screen.dart';
 import '../../catalog/ui/categories_screen.dart';
 import '../../orders/ui/orders_screen.dart';
@@ -33,10 +35,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     (label: 'Account', icon: Icons.person_outline, active: Icons.person),
   ];
 
+  Widget _badged(int count, Widget icon) => count > 0 ? Badge(label: Text(count > 99 ? '99+' : '$count'), child: icon) : icon;
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final tab = _tabs[_index];
+    // How many items wait in the carts, shown on the Cart tab like the website's cart icon.
+    final cartItems = (ref.watch(cartsProvider).asData?.value ?? const []).fold<int>(0, (n, c) => n + c.totals.itemCount);
     // The account tab, once signed in, is the full profile screen — it
     // supplies its own app bar (title + sign-out), so the shell's is hidden.
     final signedIn = auth.status == AuthStatus.signedIn;
@@ -78,7 +84,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           selectedIndex: _index,
           onDestinationSelected: (i) => setState(() => _index = i),
           destinations: [
-            for (final t in _tabs) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.active), label: t.label),
+            for (final t in _tabs)
+              NavigationDestination(
+                icon: _badged(t.label == 'Cart' ? cartItems : 0, Icon(t.icon)),
+                selectedIcon: _badged(t.label == 'Cart' ? cartItems : 0, Icon(t.active)),
+                label: t.label,
+              ),
           ],
         ),
       ),
@@ -117,6 +128,8 @@ class _SignInPrompt extends ConsumerWidget {
               const SizedBox(height: 8),
               TextButton(onPressed: () => context.push('/orders/track'), child: const Text('Track an order')),
             ],
+            const SizedBox(height: 8),
+            TextButton(onPressed: () => openWeb(context, '/seller/register'), child: const Text('Sell on The Pigeon Market')),
           ],
         ),
       ),
