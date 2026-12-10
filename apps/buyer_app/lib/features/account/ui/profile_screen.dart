@@ -12,6 +12,7 @@ import '../../../shared/media/image_picker_helper.dart';
 import '../../../shared/widgets/access_banner.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
+import '../../../shared/widgets/open_web.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../data/profile_model.dart';
 import '../state/profile_controller.dart';
@@ -128,6 +129,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 OutlinedButton(onPressed: () => context.push('/reviews'), child: const Text('My reviews')),
                 const SizedBox(height: AppSpacing.s),
                 OutlinedButton(onPressed: () => context.push('/returns'), child: const Text('Returns')),
+                const SizedBox(height: AppSpacing.s),
+                OutlinedButton(onPressed: () => openWeb(context, '/seller/register'), child: const Text('Sell on The Pigeon Market')),
+                const SizedBox(height: AppSpacing.s),
+                OutlinedButton(onPressed: () => openWeb(context, '/seller/login'), child: const Text('Seller sign in')),
               ] else
                 Form(
                   key: _form,
