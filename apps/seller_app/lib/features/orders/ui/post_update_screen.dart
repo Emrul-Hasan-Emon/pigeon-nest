@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +5,9 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/media/document_picker_helper.dart';
 import '../../../shared/media/image_picker_helper.dart';
+import '../../../shared/widgets/local_file_thumb.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../data/order_api.dart';
 
@@ -32,7 +32,7 @@ class _PostUpdateScreenState extends ConsumerState<PostUpdateScreen> {
     super.dispose();
   }
 
-  Future<void> _add() async {
+  Future<void> _addPhotos() async {
     final (picked, error) = await ImagePickerHelper.pickMultipleFromGalleryChecked(limit: 10 - _files.length);
     setState(() {
       _files.addAll(picked.take(10 - _files.length));
@@ -40,8 +40,16 @@ class _PostUpdateScreenState extends ConsumerState<PostUpdateScreen> {
     });
   }
 
+  Future<void> _addDocuments() async {
+    final (picked, error) = await DocumentPickerHelper.pickDocumentsChecked();
+    setState(() {
+      _files.addAll(picked.take(10 - _files.length));
+      if (error != null) _error = error;
+    });
+  }
+
   Future<void> _post() async {
-    if (_message.text.trim().isEmpty && _files.isEmpty) return setState(() => _error = 'Write a message or add a picture.');
+    if (_message.text.trim().isEmpty && _files.isEmpty) return setState(() => _error = 'Write a message or add a photo or document.');
     setState(() {
       _busy = true;
       _error = null;
@@ -69,7 +77,7 @@ class _PostUpdateScreenState extends ConsumerState<PostUpdateScreen> {
             Wrap(spacing: AppSpacing.s, runSpacing: AppSpacing.s, children: [
               for (var i = 0; i < _files.length; i++)
                 Stack(children: [
-                  ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(File(_files[i].path), width: 80, height: 80, fit: BoxFit.cover)),
+                  LocalFileThumb(_files[i]),
                   Positioned(
                     right: 0,
                     top: 0,
@@ -79,9 +87,9 @@ class _PostUpdateScreenState extends ConsumerState<PostUpdateScreen> {
                     ),
                   ),
                 ]),
-              if (_files.length < 10)
+              if (_files.length < 10) ...[
                 InkWell(
-                  onTap: _add,
+                  onTap: _addPhotos,
                   child: Container(
                     width: 80,
                     height: 80,
@@ -89,6 +97,16 @@ class _PostUpdateScreenState extends ConsumerState<PostUpdateScreen> {
                     child: const Icon(Icons.add_a_photo_outlined, color: AppTheme.neutral),
                   ),
                 ),
+                InkWell(
+                  onTap: _addDocuments,
+                  child: Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(color: Colors.white, border: Border.all(color: AppTheme.border), borderRadius: BorderRadius.circular(8)),
+                    child: const Icon(Icons.attach_file, color: AppTheme.neutral),
+                  ),
+                ),
+              ],
             ]),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.m),

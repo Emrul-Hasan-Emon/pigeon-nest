@@ -92,6 +92,10 @@ class _ProductPicturesScreenState extends ConsumerState<ProductPicturesScreen> {
               for (final m in p.media)
                 Stack(children: [
                   ImageThumb(m.isImage ? m.url : null, size: 96),
+                  if (!m.isImage)
+                    const Positioned.fill(
+                      child: IgnorePointer(child: Center(child: Icon(Icons.videocam_outlined, color: AppTheme.neutral))),
+                    ),
                   Positioned(
                     right: 0,
                     top: 0,
@@ -106,7 +110,7 @@ class _ProductPicturesScreenState extends ConsumerState<ProductPicturesScreen> {
                   onTap: _busy
                       ? null
                       : () async {
-                          final (files, error) = await ImagePickerHelper.pickMultipleFromGalleryChecked(limit: 20 - p.media.length);
+                          final (files, error) = await ImagePickerHelper.pickMultipleMediaChecked(limit: 20 - p.media.length);
                           if (error != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
                           if (files.isNotEmpty) await _run(() => repo.updateMedia(p.row.id, add: files));
                         },

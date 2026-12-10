@@ -52,7 +52,7 @@ class _RefundDetailScreenState extends ConsumerState<RefundDetailScreen> {
                 const SizedBox(height: AppSpacing.s),
               ],
               TextField(controller: note, maxLines: 2, maxLength: 1000, decoration: InputDecoration(labelText: next == 'refunded' ? 'How you sent it (required)' : 'Note (optional)')),
-              if (next == 'refunded') ...[const Text('Proof (at least one picture)'), const SizedBox(height: AppSpacing.xs), PhotoPickerRow(files: files, onChanged: (f) => set(() => files = f))],
+              if (next == 'refunded') ...[const Text('Proof (at least one photo or document)'), const SizedBox(height: AppSpacing.xs), PhotoPickerRow(files: files, onChanged: (f) => set(() => files = f))],
               if (error != null) Text(error!, style: const TextStyle(color: AppTheme.danger)),
             ]),
           ),
@@ -64,7 +64,7 @@ class _RefundDetailScreenState extends ConsumerState<RefundDetailScreen> {
                   final n = double.tryParse(amount.text.trim());
                   if (n == null) return set(() => error = 'Enter the amount.');
                   if (note.text.trim().isEmpty) return set(() => error = 'Say how you sent it.');
-                  if (files.isEmpty) return set(() => error = 'Add a picture of the proof.');
+                  if (files.isEmpty) return set(() => error = 'Add a photo or document as proof.');
                 }
                 Navigator.pop(ctx, true);
               },
