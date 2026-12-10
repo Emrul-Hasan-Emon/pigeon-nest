@@ -21,6 +21,8 @@ import '../../features/product_detail/ui/product_detail_screen.dart';
 import '../../features/returns/ui/request_return_screen.dart';
 import '../../features/returns/ui/return_detail_screen.dart';
 import '../../features/returns/ui/returns_screen.dart';
+import '../../features/reviews/data/review_models.dart';
+import '../../features/reviews/ui/my_review_thread_screen.dart';
 import '../../features/reviews/ui/my_reviews_screen.dart';
 import '../../features/sellers/ui/seller_detail_screen.dart';
 import '../../features/sellers/ui/sellers_screen.dart';
@@ -67,6 +69,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/offers', builder: (_, _) => const OffersScreen()),
       GoRoute(path: '/offers/:id', builder: (_, state) => OfferDetailScreen(id: int.parse(state.pathParameters['id']!))),
       GoRoute(path: '/reviews', builder: (_, _) => const MyReviewsScreen()),
+      GoRoute(path: '/reviews/:id', builder: (_, state) => MyReviewThreadScreen(review: state.extra! as MyReview)),
       GoRoute(path: '/returns', builder: (_, _) => const ReturnsScreen()),
       GoRoute(path: '/returns/request/:orderId', builder: (_, state) => RequestReturnScreen(orderId: int.parse(state.pathParameters['orderId']!))),
       GoRoute(path: '/returns/:id', builder: (_, state) => ReturnDetailScreen(id: int.parse(state.pathParameters['id']!))),

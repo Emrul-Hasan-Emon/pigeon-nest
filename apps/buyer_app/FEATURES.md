@@ -77,8 +77,8 @@ lib/features/<feature>/
 | Feature | Folder | Server routes | Website page | Spec | Status |
 |---|---|---|---|---|---|
 | Wishlist | `features/wishlist/` | `GET /wishlist`, `GET /wishlist/ids`, `POST/DELETE /wishlist/:productId` | `/wishlist` | `wishlist-flow.md` | done |
-| Reviews | `features/reviews/` | `GET/POST /review`, `GET /review/pending`, `votes`, `product/:productId[/summary]`, `GET/PATCH/DELETE /review/:id`, `POST/DELETE :id/helpful`, `POST :id/report`, `GET :id/replies` | product page, `features/reviews/ui/my_reviews_screen.dart` | `review-flow.md` | done (reading and voting on replies, not posting one — the buyer answers through their own review, not the thread) |
-| Price offers | `features/offers/` | `GET /proposals`, `GET /proposals/:id`, `POST /proposals`, `:id/accept`, `counter`, `reject`, `cancel` | `features/offers/ui/` (no matching website page listed) | `proposals-flow.md` | done (`GET /proposals/sku/:skuId` not used — the product page just offers to propose, it doesn't show an existing one yet) |
+| Reviews | `features/reviews/` | `GET/POST /review`, `GET /review/pending`, `votes`, `product/:productId[/summary]`, `GET/PATCH/DELETE /review/:id`, `POST/DELETE :id/helpful`, `POST :id/report`, `GET/POST :id/replies`, `PATCH/DELETE replies/:id`, `POST replies/:id/report` | product page, `features/reviews/ui/my_reviews_screen.dart`, `features/reviews/ui/my_review_thread_screen.dart` | `review-flow.md` | done (a buyer can now reply, edit and delete within their own review's thread) |
+| Price offers | `features/offers/` | `GET /proposals`, `GET /proposals/:id`, `GET /proposals/sku/:skuId`, `POST /proposals`, `:id/accept`, `counter`, `reject`, `cancel` | `features/offers/ui/` (no matching website page listed) | `proposals-flow.md` | done (the product page shows an existing open offer on the selected SKU, with a link into the full offer screen) |
 | Product questions | `features/questions/` | `GET /questions/product/:productId`, `POST /questions/product/:productId` | product page | | done (`GET /questions` — "my questions" — not built; only asking and reading answers, as the roadmap asked) |
 
 ### Returns (phase 6)

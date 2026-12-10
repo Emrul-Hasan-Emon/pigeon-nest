@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/paging/cursor_list_controller.dart' as paging;
@@ -95,6 +96,7 @@ class _MyReviewsScreenState extends ConsumerState<MyReviewsScreen> with SingleTi
                   final r = _mine.items[i];
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
+                    onTap: () => context.push('/reviews/${r.id}', extra: r),
                     leading: SizedBox(width: 44, child: CataloguePlate(child: r.productThumbnailUrl != null ? Image.network(r.productThumbnailUrl!, fit: BoxFit.cover) : Container(color: AppTheme.dove))),
                     title: Text(r.productName ?? 'Product removed', maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Row(children: [

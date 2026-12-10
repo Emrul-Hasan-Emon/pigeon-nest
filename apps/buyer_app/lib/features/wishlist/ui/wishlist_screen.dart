@@ -142,6 +142,11 @@ class _Row extends StatelessWidget {
                 if (item.sellerName != null) Text(item.sellerName!, style: const TextStyle(color: AppTheme.slate, fontSize: 12)),
                 const SizedBox(height: 4),
                 if (item.price != null) Text(formatUsd(item.price!), style: const TextStyle(fontWeight: FontWeight.w700)),
+                if (item.priceChange.direction != 'same')
+                  Text(
+                    '${item.priceChange.direction == 'dropped' ? 'Price dropped' : 'Price rose'} ${formatUsd(item.priceChange.amount)} since you saved it at ${formatUsd(item.priceWhenSaved)}',
+                    style: TextStyle(color: item.priceChange.direction == 'dropped' ? AppTheme.teal : AppTheme.brass, fontSize: 11, fontWeight: FontWeight.w600),
+                  ),
                 if (!item.isAvailable) Text(_availabilityText(item.availability), style: const TextStyle(color: AppTheme.danger, fontSize: 12)),
               ],
             ),

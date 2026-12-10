@@ -79,8 +79,17 @@ class ReviewApi {
 
   Future<void> report(int id, {required String reason, String? note}) => _client.post<Object?>('/review/$id/report', body: {'reason': reason, 'note': ?note});
 
-  Future<CursorPage<ReviewReply>> thread(int reviewId, {int? cursor}) async {
-    final json = await _client.get<Map<String, dynamic>>('/review/$reviewId/replies', query: {'cursor': ?cursor});
+  Future<CursorPage<ReviewReply>> thread(int reviewId, {int? cursor, int? parentId}) async {
+    final json = await _client.get<Map<String, dynamic>>('/review/$reviewId/replies', query: {'cursor': ?cursor, 'parentId': ?parentId});
     return CursorPage(results: (json['results'] as List).cast<Map<String, dynamic>>().map(ReviewReply.fromJson).toList(), nextCursor: json['nextCursor'] as int?);
   }
+
+  /// Only the reviewer may reply, to the review itself or to any reply in its thread.
+  Future<void> reply(int reviewId, String body, {int? parentId}) => _client.post<Object?>('/review/$reviewId/replies', body: {'body': body, 'parentId': ?parentId});
+
+  Future<void> updateReply(int id, String body) => _client.patch<Object?>('/review/replies/$id', body: {'body': body});
+
+  Future<void> removeReply(int id) => _client.delete<Object?>('/review/replies/$id');
+
+  Future<void> reportReply(int id, {required String reason, String? note}) => _client.post<Object?>('/review/replies/$id/report', body: {'reason': reason, 'note': ?note});
 }

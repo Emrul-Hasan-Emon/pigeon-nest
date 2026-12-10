@@ -2,8 +2,29 @@ import '../../../core/config/app_config.dart';
 
 String? _media(String? url) => url == null ? null : AppConfig.mediaUrl(url);
 
+class WishlistPriceChange {
+  WishlistPriceChange({required this.direction, required this.amount});
+  final String direction; // 'dropped' | 'rose' | 'same'
+  final num amount;
+
+  factory WishlistPriceChange.fromJson(Map<String, dynamic> json) => WishlistPriceChange(direction: json['direction'] as String, amount: json['amount'] as num);
+}
+
 class WishlistItem {
-  WishlistItem({required this.id, required this.productId, required this.name, required this.slug, required this.thumbnailUrl, required this.sellerId, required this.sellerName, required this.price, required this.stock, required this.availability});
+  WishlistItem({
+    required this.id,
+    required this.productId,
+    required this.name,
+    required this.slug,
+    required this.thumbnailUrl,
+    required this.sellerId,
+    required this.sellerName,
+    required this.price,
+    required this.stock,
+    required this.availability,
+    required this.priceWhenSaved,
+    required this.priceChange,
+  });
   final int id;
   final int productId;
   final String? name;
@@ -14,6 +35,8 @@ class WishlistItem {
   final num? price;
   final int stock;
   final String availability;
+  final num priceWhenSaved;
+  final WishlistPriceChange priceChange;
 
   bool get isAvailable => availability == 'available';
 
@@ -30,6 +53,8 @@ class WishlistItem {
       price: json['price'] as num?,
       stock: (json['stock'] as num?)?.toInt() ?? 0,
       availability: json['availability'] as String,
+      priceWhenSaved: json['priceWhenSaved'] as num,
+      priceChange: WishlistPriceChange.fromJson(json['priceChange'] as Map<String, dynamic>),
     );
   }
 }

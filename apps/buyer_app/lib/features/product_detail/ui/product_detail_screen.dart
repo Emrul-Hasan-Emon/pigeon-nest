@@ -11,6 +11,7 @@ import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../cart/state/carts_controller.dart';
 import '../../offers/data/proposal_api.dart';
+import '../../offers/data/proposal_models.dart';
 import '../../questions/ui/questions_section.dart';
 import '../../reviews/ui/reviews_section.dart';
 import '../../wishlist/widgets/wishlist_heart.dart';
@@ -20,6 +21,7 @@ import '../../catalog/widgets/product_tile.dart';
 import '../widgets/bird_panels.dart';
 
 final productDetailProvider = FutureProvider.family<ProductDetail, int>((ref, id) => ref.read(storefrontApiProvider).product(id));
+final skuProposalProvider = FutureProvider.autoDispose.family<Proposal?, int>((ref, skuId) => ref.read(proposalApiProvider).forSku(skuId));
 
 class ProductDetailScreen extends ConsumerWidget {
   const ProductDetailScreen({super.key, required this.id});
@@ -106,6 +108,7 @@ class _DetailState extends ConsumerState<_Detail> {
     if (price == null || quantity == null) return;
     try {
       await ref.read(proposalApiProvider).create(sellerProductSkuId: _sku.id, quantity: quantity, price: price);
+      ref.invalidate(skuProposalProvider(_sku.id));
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Offer sent')));
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not send offer: $e')));
@@ -207,7 +210,30 @@ class _DetailState extends ConsumerState<_Detail> {
           ),
           if (_sku.acceptProposals) ...[
             const SizedBox(height: AppSpacing.s),
-            OutlinedButton.icon(onPressed: _makeOffer, icon: const Icon(Icons.local_offer_outlined), label: const Text('Propose a price')),
+            Consumer(builder: (context, ref, _) {
+              final existing = ref.watch(skuProposalProvider(_sku.id));
+              return existing.when(
+                loading: () => const SizedBox.shrink(),
+                error: (e, _) => OutlinedButton.icon(onPressed: _makeOffer, icon: const Icon(Icons.local_offer_outlined), label: const Text('Propose a price')),
+                data: (offer) => offer == null
+                    ? OutlinedButton.icon(onPressed: _makeOffer, icon: const Icon(Icons.local_offer_outlined), label: const Text('Propose a price'))
+                    : Container(
+                        padding: const EdgeInsets.all(AppSpacing.s),
+                        decoration: BoxDecoration(color: AppTheme.teal.withValues(alpha: 0.08), border: Border.all(color: AppTheme.teal.withValues(alpha: 0.3)), borderRadius: BorderRadius.circular(10)),
+                        child: Row(children: [
+                          const Icon(Icons.local_offer_outlined, color: AppTheme.teal, size: 18),
+                          const SizedBox(width: AppSpacing.s),
+                          Expanded(
+                            child: Text(
+                              'Your offer: ${formatUsd(offer.price)} × ${offer.quantity} · ${offer.awaitingMe ? 'your turn' : 'waiting on the seller'}',
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          TextButton(onPressed: () => context.push('/offers/${offer.id}'), child: const Text('View')),
+                        ]),
+                      ),
+              );
+            }),
           ],
         ],
         SelectedBird(bird: _sku.bird),
