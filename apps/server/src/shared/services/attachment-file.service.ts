@@ -1,8 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { FileUploadService } from '../../file-management/file-upload.service';
-import { assertAttachmentAllowed, AttachmentKind } from '../utils/attachment-validation.util';
+import { assertFileAllowed } from '../validation/file-validation.constant';
 
 export const MAX_ATTACHMENTS = 10;
+export type AttachmentKind = 'image' | 'file';
 
 export interface StoredAttachment {
   kind: AttachmentKind;
@@ -24,7 +25,7 @@ export class AttachmentFileService {
     if (list.length > MAX_ATTACHMENTS) {
       throw new BadRequestException(`At most ${MAX_ATTACHMENTS} files can be attached`);
     }
-    for (const file of list) assertAttachmentAllowed(file);
+    for (const file of list) assertFileAllowed(file, ['image', 'document']);
     return list;
   }
 
@@ -32,7 +33,8 @@ export class AttachmentFileService {
     const stored: StoredAttachment[] = [];
     try {
       for (const file of files) {
-        const kind = assertAttachmentAllowed(file);
+        const matched = assertFileAllowed(file, ['image', 'document']);
+        const kind: AttachmentKind = matched === 'image' ? 'image' : 'file';
         const info = await this.uploads.uploadFile(file, folder);
         stored.push({
           kind,
