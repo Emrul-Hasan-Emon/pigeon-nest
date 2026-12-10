@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Banknote, Bird, CircleHelp, Coins, CreditCard, HandCoins, FileText, Heart, House, Landmark, LineChart, MailCheck, MessageCircleQuestion, Package, ReceiptText, RotateCcw, Star, UserRound } from 'lucide-react';
+import { Bird, CircleHelp } from 'lucide-react';
+import { GROUPS, type NavKey } from '@/lib/seller-nav';
 import { getSellerProposalSummary } from '@/lib/api/proposals';
 import { listSellerReturns } from '@/lib/api/returns';
 import { getRefundSummary } from '@/lib/api/refunds';
@@ -12,45 +13,6 @@ import { listHelpTopics } from '@/lib/api/seller-help';
 import { helpIcon } from '@/lib/seller-help/icons';
 import type { HelpTopicSummary } from '@/lib/seller-help/types';
 
-// One flat list, always open: nothing to expand or hunt for. Each place has its own colour and icon so it is
-// recognised by sight, and a thin line separates the daily work from people, money and the account.
-const GROUPS = [
-  { items: [{ key: 'dashboard', href: '/seller/dashboard', label: 'Home', icon: House, tile: 'bg-emerald-400/20 text-emerald-300' }] },
-  {
-    items: [
-      { key: 'orders', href: '/seller/orders', label: 'Orders', icon: ReceiptText, tile: 'bg-amber-400/20 text-amber-300' },
-      { key: 'products', href: '/seller/products', label: 'My products', icon: Package, tile: 'bg-sky-400/20 text-sky-300' },
-      { key: 'payments', href: '/seller/payments', label: 'Payments', icon: CreditCard, tile: 'bg-teal-400/20 text-teal-300' },
-      { key: 'payment-claims', href: '/seller/payment-claims', label: 'Paid requests', icon: MailCheck, tile: 'bg-lime-400/20 text-lime-300' },
-      { key: 'payment-accounts', href: '/seller/payment-accounts', label: 'Payment accounts', icon: Landmark, tile: 'bg-sky-400/20 text-sky-300' },
-      { key: 'returns', href: '/seller/returns', label: 'Returns', icon: RotateCcw, tile: 'bg-rose-400/20 text-rose-300' },
-      { key: 'refunds', href: '/seller/refunds', label: 'Refunds', icon: Banknote, tile: 'bg-orange-400/20 text-orange-300' },
-      { key: 'offers', href: '/seller/offers', label: 'Price offers', icon: HandCoins, tile: 'bg-violet-400/25 text-violet-300' },
-    ],
-  },
-  {
-    items: [
-      { key: 'questions', href: '/seller/questions', label: 'Questions', icon: MessageCircleQuestion, tile: 'bg-cyan-400/20 text-cyan-300' },
-      { key: 'reviews', href: '/seller/reviews', label: 'Reviews', icon: Star, tile: 'bg-amber-400/20 text-amber-300' },
-      { key: 'wishlist', href: '/seller/wishlist', label: 'Wishlist', icon: Heart, tile: 'bg-rose-400/20 text-rose-300' },
-    ],
-  },
-  {
-    items: [
-      { key: 'reports', href: '/seller/reports', label: 'Reports', icon: LineChart, tile: 'bg-indigo-400/20 text-indigo-300' },
-      { key: 'statements', href: '/seller/statements', label: 'Statements', icon: FileText, tile: 'bg-fuchsia-400/20 text-fuchsia-300' },
-      { key: 'commission', href: '/seller/commission', label: 'System commission', icon: Coins, tile: 'bg-yellow-400/20 text-yellow-300' },
-    ],
-  },
-  {
-    items: [
-      { key: 'profile', href: '/seller/profile', label: 'My profile', icon: UserRound, tile: 'bg-slate-400/25 text-slate-200' },
-      { key: 'dashboard-guide', href: '/seller/help', label: 'Help', icon: CircleHelp, tile: 'bg-slate-400/25 text-slate-200' },
-    ],
-  },
-] as const;
-
-type NavKey = (typeof GROUPS)[number]['items'][number]['key'];
 
 /**
  * Left navigation of the seller portal. Pages using it add `pl-56` to their
@@ -123,7 +85,7 @@ export function SellerSidebar({ active: given }: { active?: NavKey }) {
   if (inHelp) {
     const current = pathname.split('/')[3];
     return (
-      <aside className="fixed inset-y-0 left-0 z-20 flex w-56 flex-col bg-topbar text-topbar-foreground">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col md:flex bg-topbar text-topbar-foreground">
         <div className="flex h-16 shrink-0 items-center gap-3 px-5">
           <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-sheen-a to-sheen-b text-white">
             <CircleHelp className="h-5 w-5" strokeWidth={2} />
@@ -161,7 +123,7 @@ export function SellerSidebar({ active: given }: { active?: NavKey }) {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 flex w-56 flex-col bg-topbar text-topbar-foreground">
+    <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col md:flex bg-topbar text-topbar-foreground">
       <div className="flex h-16 shrink-0 items-center gap-3 px-5">
         <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-sheen-a to-sheen-b text-white shadow-[0_4px_14px_-4px_rgb(122_91_208/0.7)]">
           <Bird className="h-5 w-5" strokeWidth={2} />
