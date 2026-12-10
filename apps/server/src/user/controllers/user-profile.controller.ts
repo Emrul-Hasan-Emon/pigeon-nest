@@ -25,9 +25,10 @@ import { UserProfileService } from '../services/user-profile.service';
 import { UpdateUserProfileDto } from '../dtos/update-user-profile.dto';
 import { ChangeUserPasswordDto } from '../dtos/change-user-password.dto';
 import { UserAuthGuard } from '../../auth/guards/user-auth.guard';
+import { FileSizeLimits } from '../../shared/validation/file-validation.constant';
 
 const AVATAR_FILE = FileInterceptor('avatar', {
-  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+  limits: { fileSize: FileSizeLimits.image, files: 1 },
 });
 
 // A customer's own account: profile, password and address book.
