@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsInt, IsOptional, IsString, Matches, MaxLength, Min } from 'class-validator';
 import { emptyToNull } from '../../../shared/utils/transform.util';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -7,11 +7,12 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 // Facts about the birds that are true for every SKU of a product.
 // All optional. A blank value or null clears the field.
 export class BirdProductFieldsDto {
+  // The id of a breed from the admin list. null or blank clears it.
   @IsOptional()
-  @Transform(emptyToNull)
-  @IsString()
-  @MaxLength(120)
-  breed?: string | null;
+  @Transform(({ value }) => (value === '' || value === null ? null : Number(value)))
+  @IsInt()
+  @Min(1)
+  breedId?: number | null;
 
   @IsOptional()
   @Transform(emptyToNull)

@@ -102,6 +102,11 @@ export class SellerProduct extends BaseEntity {
   suspensionReason: string | null;
 
   // About the birds, true for every SKU of this product. All optional.
+  // The breed the seller picked from the admin list. `breed` keeps its name as a snapshot for carts, orders and filters.
+  @Index()
+  @Column({ type: 'int', nullable: true })
+  breedId: number | null;
+
   @Column({ type: 'varchar', length: 120, nullable: true })
   breed: string | null;
 
