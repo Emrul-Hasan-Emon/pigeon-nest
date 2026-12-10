@@ -12,6 +12,7 @@ import { CreateCategoryDto } from '../dtos/create-category.dto';
 import { UpdateCategoryDto } from '../dtos/update-category.dto';
 import { ListCategoryQueryDto } from '../dtos/list-category-query.dto';
 import { CategoryTreeQueryDto } from '../dtos/category-tree-query.dto';
+import { PickQueryDto, pickPage } from '../../shared/pick-query.dto';
 import { slugify } from '../../../shared/utils/slugify.util';
 import { CursorPagination } from '../../../shared/decorators/cursor-pagination-params.decorator';
 import { getCursorPaginateData } from '../../../shared/utils/cursor-paginate.util';
@@ -163,6 +164,40 @@ export class AdminCategoryService {
     if (category.imagePath) {
       await this.fileUploadService.removeFile(category.imagePath);
     }
+  }
+
+  /**
+   * Active categories for a picker, in tree order (a parent, then its children under it). Each row has its depth and
+   * its full path ("Live Pigeons > Racing Pigeons"). With a search, only matches stay, plus their parents so the
+   * tree still reads (`match: false` marks a parent that does not match itself). One page at a time.
+   */
+  async options(query: PickQueryDto) {
+    const all = await this.databaseService.category.find({
+      select: { id: true, name: true, parentId: true, isActive: true },
+      order: { sortOrder: 'ASC', name: 'ASC' },
+    });
+    const active = all.filter((c) => c.isActive);
+    const ids = new Set(active.map((c) => c.id));
+    // A child whose parent is switched off is shown at the top level.
+    const childrenOf = new Map<number | null, Category[]>();
+    for (const c of active) {
+      const key = c.parentId !== null && ids.has(c.parentId) ? c.parentId : null;
+      childrenOf.set(key, [...(childrenOf.get(key) ?? []), c]);
+    }
+
+    const needle = query.search?.trim().toLowerCase();
+    type Row = { id: number; name: string; depth: number; path: string; match: boolean };
+    const walk = (parent: number | null, depth: number, trail: string[]): Row[] => {
+      const out: Row[] = [];
+      for (const c of childrenOf.get(parent) ?? []) {
+        const path = [...trail, c.name];
+        const below = walk(c.id, depth + 1, path);
+        const match = !needle || c.name.toLowerCase().includes(needle);
+        if (match || below.length > 0) out.push({ id: c.id, name: c.name, depth, path: path.join(' > '), match }, ...below);
+      }
+      return out;
+    };
+    return pickPage(walk(null, 0, []), query);
   }
 
   async parentChain(rawCategoryIds: string) {

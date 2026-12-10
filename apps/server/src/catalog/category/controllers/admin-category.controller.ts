@@ -26,6 +26,7 @@ import { UpdateCategoryDto } from '../dtos/update-category.dto';
 import { ListCategoryQueryDto } from '../dtos/list-category-query.dto';
 import { CategoryParentChainQueryDto } from '../dtos/category-parent-chain-query.dto';
 import { CategoryTreeQueryDto } from '../dtos/category-tree-query.dto';
+import { PickQueryDto } from '../../shared/pick-query.dto';
 import { AdminAuthGuard } from '../../../auth/guards/admin-auth.guard';
 
 @UseGuards(AdminAuthGuard)
@@ -39,6 +40,11 @@ export class AdminCategoryController {
     @CursorPaginationParams() pagination: CursorPagination,
   ) {
     return this.adminCategoryService.list(query, pagination);
+  }
+
+  @Get('options')
+  options(@Query() query: PickQueryDto) {
+    return this.adminCategoryService.options(query);
   }
 
   @Get('parent-chain')
