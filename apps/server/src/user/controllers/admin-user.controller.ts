@@ -27,9 +27,10 @@ import { CreateUserDto } from '../dtos/create-user.dto';
 import { UpdateUserDto } from '../dtos/update-user.dto';
 import { ListUserQueryDto } from '../dtos/list-user-query.dto';
 import { AdminAuthGuard } from '../../auth/guards/admin-auth.guard';
+import { FileSizeLimits } from '../../shared/validation/file-validation.constant';
 
 const AVATAR_FILE = FileInterceptor('avatar', {
-  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+  limits: { fileSize: FileSizeLimits.image, files: 1 },
 });
 
 @UseGuards(AdminAuthGuard)
