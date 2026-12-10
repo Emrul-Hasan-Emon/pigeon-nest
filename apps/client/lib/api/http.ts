@@ -116,6 +116,9 @@ function createClient(
   };
 }
 
+/** Unscoped API (`/v1/api`), no auth — for config any role can read, e.g. upload limits. */
+export const publicHttp = createClient('', () => null);
+
 /** Admin API (`/v1/api/admin`), authenticated with the admin token. */
 export const http = createClient('/admin', getAdminToken);
 

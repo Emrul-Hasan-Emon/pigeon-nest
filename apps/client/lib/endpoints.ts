@@ -30,6 +30,11 @@ const staffOrders = {
 } as const;
 
 export const ENDPOINTS = {
+  // Not scoped to a role — same answer for admin, seller and user, so it's called
+  // through `publicHttp` (no /admin, /seller or /user prefix, no auth token).
+  config: {
+    uploadLimits: '/config/upload-limits',
+  },
   admin: {
     dashboard: '/dashboard',
     dashboardAttention: '/dashboard/attention',
