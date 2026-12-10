@@ -6,6 +6,7 @@ import {
   CursorPagination,
 } from '../../../shared/decorators/cursor-pagination-params.decorator';
 import { AdminCategoryService } from '../../category/services/admin-category.service';
+import { AdminBreedService } from '../../breed/services/admin-breed.service';
 import { AdminCollectionService } from '../../collection/services/admin-collection.service';
 import { AdminAttributeService } from '../../attribute/services/admin-attribute.service';
 import { ListCollectionQueryDto } from '../../collection/dtos/list-collection-query.dto';
@@ -21,6 +22,7 @@ import { SellerAuthGuard } from '../../../auth/guards/seller-auth.guard';
 export class SellerCatalogController {
   constructor(
     private readonly categoryService: AdminCategoryService,
+    private readonly breedService: AdminBreedService,
     private readonly collectionService: AdminCollectionService,
     private readonly attributeService: AdminAttributeService,
   ) {}
@@ -28,6 +30,12 @@ export class SellerCatalogController {
   @Get('categories/tree')
   categoryTree() {
     return this.categoryService.tree({});
+  }
+
+  // The breeds a seller can pick from on the product form.
+  @Get('breeds')
+  breeds() {
+    return this.breedService.options();
   }
 
   @Get('collections')
