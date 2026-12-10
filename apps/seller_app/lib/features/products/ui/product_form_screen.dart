@@ -52,7 +52,6 @@ class _FormState extends ConsumerState<_Form> {
   late final _description = TextEditingController(text: _p?.description ?? '');
   late final _seoTitle = TextEditingController(text: _p?.seoTitle ?? '');
   late final _seoDescription = TextEditingController(text: _p?.seoDescription ?? '');
-  late final _breed = TextEditingController(text: _p?.row.breed ?? '');
   late final _bloodline = TextEditingController(text: _p?.bloodline ?? '');
   late final _bloodlineNote = TextEditingController(text: _p?.bloodlineNote ?? '');
   late final _vaccinationNote = TextEditingController(text: _p?.vaccinationNote ?? '');
@@ -60,6 +59,7 @@ class _FormState extends ConsumerState<_Form> {
   late final _raceRecord = TextEditingController(text: _p?.raceRecord ?? '');
   late int? _categoryId = _p?.categoryId;
   late int? _collectionId = _p?.collectionId;
+  late int? _breedId = _p?.breedId;
   late bool _startActive = true;
   late final List<SkuDraft> _skus = [for (final s in _p?.skus ?? const <Sku>[]) SkuDraft.fromSku(s)];
   final _removed = <int>[];
@@ -70,7 +70,7 @@ class _FormState extends ConsumerState<_Form> {
 
   @override
   void dispose() {
-    for (final c in [_name, _description, _seoTitle, _seoDescription, _breed, _bloodline, _bloodlineNote, _vaccinationNote, _healthNote, _raceRecord]) {
+    for (final c in [_name, _description, _seoTitle, _seoDescription, _bloodline, _bloodlineNote, _vaccinationNote, _healthNote, _raceRecord]) {
       c.dispose();
     }
     super.dispose();
@@ -123,10 +123,11 @@ class _FormState extends ConsumerState<_Form> {
         'seoTitle': _seoTitle,
         'seoDescription': _seoDescription,
       }),
+      // The breed is picked from the list; clearing it while editing sends null.
+      if (_editing || _breedId != null) 'breedId': _breedId,
       // Bird facts: an empty box clears the fact when editing.
       ...{
         for (final e in {
-          'breed': _breed,
           'bloodline': _bloodline,
           'bloodlineNote': _bloodlineNote,
           'vaccinationNote': _vaccinationNote,
@@ -247,7 +248,18 @@ class _FormState extends ConsumerState<_Form> {
               OutlinedButton.icon(onPressed: () => _editSku(null), icon: const Icon(Icons.add), label: const Text('Add an option')),
             ]),
             _section('About the birds (optional)', [
-              TextFormField(controller: _breed, maxLength: 120, decoration: const InputDecoration(labelText: 'Breed')),
+              DropdownButtonFormField<int?>(
+                initialValue: _breedId,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Breed'),
+                items: [
+                  const DropdownMenuItem<int?>(value: null, child: Text('No breed picked')),
+                  // A breed switched off since the product was saved stays visible, so saving does not drop it.
+                  if (_breedId != null && !widget.lookups.breeds.any((b) => b.id == _breedId)) DropdownMenuItem<int?>(value: _breedId, child: Text(_p?.row.breed ?? 'Current breed')),
+                  for (final b in widget.lookups.breeds) DropdownMenuItem<int?>(value: b.id, child: Text(b.name)),
+                ],
+                onChanged: (v) => setState(() => _breedId = v),
+              ),
               TextFormField(controller: _bloodline, maxLength: 120, decoration: const InputDecoration(labelText: 'Bloodline')),
               TextFormField(controller: _bloodlineNote, maxLines: 3, decoration: const InputDecoration(labelText: 'Bloodline note')),
               TextFormField(controller: _vaccinationNote, maxLines: 3, decoration: const InputDecoration(labelText: 'Vaccination note')),
