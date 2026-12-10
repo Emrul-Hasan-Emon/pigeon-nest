@@ -4,6 +4,8 @@ import { usePathname } from 'next/navigation';
 import { createContext, useContext } from 'react';
 import { SellerSidebar } from './seller-sidebar';
 import { SellerTopbar } from './seller-topbar';
+import { HelpTopicStrip, MobileTabBar } from './seller-mobile';
+import { MobileTables } from './mobile-tables';
 
 // True while the page sits inside the portal's persistent chrome (see SellerChrome).
 const InChromeContext = createContext(false);
@@ -24,7 +26,14 @@ export function SellerChrome({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen bg-background">
         <SellerSidebar />
         <SellerTopbar />
-        <main className="seller-main ml-56 min-h-screen pt-16">{children}</main>
+        <main className="seller-main min-h-screen pb-24 pt-14 md:ml-56 md:pb-0 md:pt-16">
+          <div className="px-4 pt-3 empty:hidden md:hidden">
+            <HelpTopicStrip />
+          </div>
+          {children}
+        </main>
+        <MobileTabBar />
+        <MobileTables />
       </div>
     </InChromeContext.Provider>
   );
