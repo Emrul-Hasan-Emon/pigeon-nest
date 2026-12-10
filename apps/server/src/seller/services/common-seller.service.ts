@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager, QueryFailedError } from 'typeorm';
 import { DatabaseService } from '../../database/database.service';
@@ -7,7 +7,7 @@ import { FileInfo } from '../../file-management/types/file-info.type';
 import { StorageFolders } from '../../file-management/storage-folders.constant';
 import { Seller } from '../../database/entities/seller/seller.entity';
 import { getSellerAccess } from '../../auth/policies/seller-access.policy';
-import { assertUploadAllowed } from '../../shared/utils/upload-validation.util';
+import { assertFileAllowed } from '../../shared/validation/file-validation.constant';
 import { SellerPaymentAccount } from '../../database/entities/payment/seller-payment-account.entity';
 import { SellerStatusChangeHistory } from '../../database/entities/seller/seller-status-change-history.entity';
 import { AuthUserType } from '../../database/enums/auth-user-type.enum';
@@ -64,7 +64,6 @@ export type Flags = Record<OnboardingKey, boolean>;
 
 const NID_FOLDER = StorageFolders.SELLER_NID;
 const AVATAR_FOLDER = StorageFolders.SELLER_AVATAR;
-const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 
 export interface SellerImages {
   avatar?: Express.Multer.File;
@@ -131,10 +130,7 @@ export class CommonSellerService {
     for (const [field] of IMAGE_FIELDS) {
       const file = images?.[field];
       if (!file) continue;
-      assertUploadAllowed(file, ['image']);
-      if (file.size > IMAGE_MAX_BYTES) {
-        throw new PayloadTooLargeException(`${field} must be 10MB or smaller`);
-      }
+      assertFileAllowed(file, ['image']);
     }
 
     const uploaded: FileInfo[] = [];
