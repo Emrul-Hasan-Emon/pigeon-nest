@@ -12,6 +12,8 @@ import { CreateBreedDto } from '../dtos/create-breed.dto';
 import { UpdateBreedDto } from '../dtos/update-breed.dto';
 import { ListBreedQueryDto } from '../dtos/list-breed-query.dto';
 import { BreedTreeQueryDto } from '../dtos/breed-tree-query.dto';
+import { likeContains } from '../../../shared/utils/like.util';
+import { PickQueryDto, pickPage } from '../../shared/pick-query.dto';
 import { slugify } from '../../../shared/utils/slugify.util';
 import { CursorPagination } from '../../../shared/decorators/cursor-pagination-params.decorator';
 import { getCursorPaginateData } from '../../../shared/utils/cursor-paginate.util';
@@ -49,13 +51,16 @@ export class AdminBreedService {
     return getCursorPaginateData(results, pagination.limit);
   }
 
-  /** Every active breed, by sort order then name. For dropdowns: sellers pick from this. */
-  options() {
-    return this.databaseService.breed.find({
-      where: { isActive: true },
-      select: { id: true, name: true, slug: true },
-      order: { sortOrder: 'ASC', name: 'ASC' },
-    });
+  /** Active breeds for a picker: by sort order then name, filtered by the search text, one page at a time. */
+  async options(query: PickQueryDto) {
+    const qb = this.databaseService.breed
+      .createQueryBuilder('breed')
+      .select(['breed.id', 'breed.name', 'breed.slug'])
+      .where('breed.isActive = true')
+      .orderBy('breed.sortOrder', 'ASC')
+      .addOrderBy('breed.name', 'ASC');
+    if (query.search?.trim()) qb.andWhere('breed.name ILIKE :search', { search: likeContains(query.search.trim()) });
+    return pickPage(await qb.getMany(), query);
   }
 
   async create(dto: CreateBreedDto, image?: Express.Multer.File) {

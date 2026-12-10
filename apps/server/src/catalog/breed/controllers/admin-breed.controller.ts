@@ -25,6 +25,7 @@ import { CreateBreedDto } from '../dtos/create-breed.dto';
 import { UpdateBreedDto } from '../dtos/update-breed.dto';
 import { ListBreedQueryDto } from '../dtos/list-breed-query.dto';
 import { BreedTreeQueryDto } from '../dtos/breed-tree-query.dto';
+import { PickQueryDto } from '../../shared/pick-query.dto';
 import { AdminAuthGuard } from '../../../auth/guards/admin-auth.guard';
 
 @UseGuards(AdminAuthGuard)
@@ -38,6 +39,11 @@ export class AdminBreedController {
     @CursorPaginationParams() pagination: CursorPagination,
   ) {
     return this.adminBreedService.list(query, pagination);
+  }
+
+  @Get('options')
+  options(@Query() query: PickQueryDto) {
+    return this.adminBreedService.options(query);
   }
 
   @Get('tree')
