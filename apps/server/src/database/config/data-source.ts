@@ -13,5 +13,6 @@ export default new DataSource({
   entities: ['src/database/entities/**/*.entity.ts'],
   migrations: ['src/database/migrations/**/*.ts'],
   synchronize: false,
-  logging: true,
+  // Set DB_LOGGING=false to quiet the SQL output (the seed script does).
+  logging: process.env.DB_LOGGING !== 'false',
 });

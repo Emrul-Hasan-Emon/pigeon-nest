@@ -22,6 +22,7 @@
     "migration:generate": "typeorm-ts-node-commonjs migration:generate src/database/migrations/Migration -d src/database/config/data-source.ts",
     "migration:create": "typeorm-ts-node-commonjs migration:create",
     "migration:run": "typeorm-ts-node-commonjs -d src/database/config/data-source.ts migration:run",
+    "seed:catalog": "DB_LOGGING=false ts-node seed/seed-catalog.ts",
     "migration:revert": "typeorm-ts-node-commonjs -d src/database/config/data-source.ts migration:revert"
   },
   "dependencies": {
