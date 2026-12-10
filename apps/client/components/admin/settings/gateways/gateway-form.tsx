@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { createGateway, listGatewayTypes, updateGateway } from '@/lib/api/payment-gateways';
 import { ApiError } from '@/lib/api/http';
 import { useToast } from '@/components/ui/toast';
+import { formatMb, oversizeMessage, useUploadLimits } from '@/lib/upload-limits';
 import type { AccountField, GatewayType, GatewayTypeRule, PaymentGateway } from '@/types/payment-gateway';
 
 const fieldClass =
@@ -17,11 +18,12 @@ const ACCOUNT_LABELS: Record<AccountField, string> = {
   branchName: 'Branch name',
 };
 const ACCOUNT_ORDER: AccountField[] = ['accountName', 'accountNumber', 'bankName', 'branchName'];
-const MAX_ICON = 2 * 1024 * 1024;
 
 export function GatewayForm({ gateway }: { gateway?: PaymentGateway }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const { overrides } = useUploadLimits();
+  const maxIcon = overrides.paymentGatewayIcon ?? 2 * 1024 * 1024;
   const isEdit = gateway !== undefined;
 
   const [rules, setRules] = useState<GatewayTypeRule[]>([]);
@@ -148,14 +150,14 @@ export function GatewayForm({ gateway }: { gateway?: PaymentGateway }) {
       )}
 
       <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-        <p className="text-sm text-foreground">Icon (optional, up to 2MB)</p>
+        <p className="text-sm text-foreground">Icon (optional, up to {formatMb(maxIcon)})</p>
         <input
           type="file"
           accept="image/*"
           className="mt-1 block text-sm"
           onChange={(e) => {
             const file = e.target.files?.[0] ?? null;
-            if (file && file.size > MAX_ICON) return setError('The icon must be 2MB or smaller.');
+            if (file && file.size > maxIcon) return setError(oversizeMessage(file.name, file.size, maxIcon));
             setError(null);
             setIcon(file);
             if (file) setRemoveIcon(false);
