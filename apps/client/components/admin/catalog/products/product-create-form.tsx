@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { listSellers } from '@/lib/api/sellers';
 import { adminProductPortal, type ProductPortal } from '@/lib/products/portal';
-import { flattenCategoryTree } from '@/lib/category-tree';
+import { SearchPicker, PICK_PAGE_SIZE, type PickPage } from '@/components/ui/search-picker';
 import { ApiError } from '@/lib/api/http';
 import { Opt, Req, RequiredLegend } from '@/components/products/field-tag';
 import { useToast } from '@/components/ui/toast';
@@ -18,9 +18,6 @@ import {
   type SkuDraft,
 } from './product-sku-editor';
 import type { ProductActiveStatus, ProductStatus } from '@/types/product';
-import type { Seller } from '@/types/seller';
-import type { CategoryTreeNode } from '@/types/category';
-import type { Collection } from '@/types/collection';
 import type { Attribute } from '@/types/attribute';
 
 interface FormState {
@@ -51,6 +48,12 @@ const EMPTY: FormState = {
   seoDescription: '',
 };
 
+/** Approved, active sellers for the Seller picker; matches name, mobile or email. */
+async function pickSellers(search: string, cursor: number | null): Promise<PickPage> {
+  const r = await listSellers({ status: 'approved', activeStatus: 'active', search: search || undefined, cursor: cursor ?? undefined, limit: PICK_PAGE_SIZE });
+  return { items: r.results.map((s) => ({ id: s.id, label: s.name, hint: [s.phone, s.email].filter(Boolean).join(' · ') || undefined })), nextCursor: r.nextCursor };
+}
+
 const fieldClass =
   'mt-1 w-full rounded-md border border-input px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none';
 
@@ -65,9 +68,9 @@ export function ProductCreateForm({ portal = adminProductPortal }: { portal?: Pr
   const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [gallery, setGallery] = useState<File[]>([]);
 
-  const [sellers, setSellers] = useState<Seller[]>([]);
-  const [tree, setTree] = useState<CategoryTreeNode[]>([]);
-  const [collections, setCollections] = useState<Collection[]>([]);
+  const [sellerLabel, setSellerLabel] = useState('');
+  const [categoryLabel, setCategoryLabel] = useState('');
+  const [collectionLabel, setCollectionLabel] = useState('');
   const [attributes, setAttributes] = useState<Attribute[]>([]);
 
   const [nameError, setNameError] = useState<string | null>(null);
@@ -75,7 +78,6 @@ export function ProductCreateForm({ portal = adminProductPortal }: { portal?: Pr
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const categoryOptions = useMemo(() => flattenCategoryTree(tree), [tree]);
   const needsReason = form.status === 'rejected' || form.activeStatus === 'suspended';
   const thumbnailPreview = useMemo(
     () => (thumbnail ? URL.createObjectURL(thumbnail) : null),
@@ -83,24 +85,11 @@ export function ProductCreateForm({ portal = adminProductPortal }: { portal?: Pr
   );
 
   useEffect(() => {
-    if (isAdmin) {
-      listSellers({ status: 'approved', activeStatus: 'active', limit: 100 })
-        .then((response) => setSellers(response.results))
-        .catch(() => showToast('Failed to load sellers.', 'error'));
-    }
-    portal
-      .categoryTree()
-      .then(setTree)
-      .catch(() => showToast('Failed to load categories.', 'error'));
-    portal
-      .collections()
-      .then(setCollections)
-      .catch(() => showToast('Failed to load collections.', 'error'));
     portal
       .attributes()
       .then(setAttributes)
       .catch(() => showToast('Failed to load attributes.', 'error'));
-  }, [isAdmin, portal, showToast]);
+  }, [portal, showToast]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -196,39 +185,38 @@ export function ProductCreateForm({ portal = adminProductPortal }: { portal?: Pr
         <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {isAdmin && (
-            <label className="text-sm text-foreground">
+            <div className="text-sm text-foreground">
               Seller <Req />
-              <select
-                className={`${fieldClass} ${sellerError ? 'border-destructive' : ''}`}
+              <SearchPicker
                 value={form.sellerId}
-                onChange={(event) => setForm((f) => ({ ...f, sellerId: event.target.value }))}
-              >
-                <option value="">— Select seller —</option>
-                {sellers.map((seller) => (
-                  <option key={seller.id} value={seller.id}>
-                    {seller.name}
-                  </option>
-                ))}
-              </select>
+                label={sellerLabel}
+                invalid={!!sellerError}
+                placeholder="— Select seller —"
+                searchPlaceholder="Search by name, mobile or email…"
+                fetchPage={pickSellers}
+                onChange={(id, name) => {
+                  setForm((f) => ({ ...f, sellerId: id }));
+                  setSellerLabel(name);
+                }}
+              />
               {sellerError && <p className="mt-1 text-xs text-destructive">{sellerError}</p>}
-            </label>
+            </div>
             )}
 
-            <label className="text-sm text-foreground">
+            <div className="text-sm text-foreground">
               Category <Req />
-              <select
-                className={fieldClass}
+              <SearchPicker
                 value={form.categoryId}
-                onChange={(event) => setForm((f) => ({ ...f, categoryId: event.target.value }))}
-              >
-                <option value="">— Select category —</option>
-                {categoryOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {'—'.repeat(option.depth)} {option.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                label={categoryLabel}
+                placeholder="— Select category —"
+                searchPlaceholder="Search categories…"
+                fetchPage={portal.categories}
+                onChange={(id, name) => {
+                  setForm((f) => ({ ...f, categoryId: id }));
+                  setCategoryLabel(name);
+                }}
+              />
+            </div>
 
             <label className="text-sm text-foreground">
               Name <Req />
@@ -240,21 +228,21 @@ export function ProductCreateForm({ portal = adminProductPortal }: { portal?: Pr
               {nameError && <p className="mt-1 text-xs text-destructive">{nameError}</p>}
             </label>
 
-            <label className="text-sm text-foreground">
+            <div className="text-sm text-foreground">
               Collection <Opt />
-              <select
-                className={fieldClass}
+              <SearchPicker
                 value={form.collectionId}
-                onChange={(event) => setForm((f) => ({ ...f, collectionId: event.target.value }))}
-              >
-                <option value="">— None —</option>
-                {collections.map((collection) => (
-                  <option key={collection.id} value={collection.id}>
-                    {collection.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                label={collectionLabel}
+                placeholder="— None —"
+                searchPlaceholder="Search collections…"
+                clearLabel="None"
+                fetchPage={portal.collections}
+                onChange={(id, name) => {
+                  setForm((f) => ({ ...f, collectionId: id }));
+                  setCollectionLabel(name);
+                }}
+              />
+            </div>
 
             <label className="text-sm text-foreground md:col-span-2">
               Description <Opt />

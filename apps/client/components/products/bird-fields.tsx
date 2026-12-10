@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Opt } from '@/components/products/field-tag';
 import { ApiError } from '@/lib/api/http';
 import { ageText, todayInput } from '@/lib/bird';
 import type { BirdProductPayload } from '@/lib/api/products';
 import type { ProductPortal } from '@/lib/products/portal';
-import type { BreedOption } from '@/types/breed';
+import { SearchPicker } from '@/components/ui/search-picker';
 import type { Product, Sku, SkuParent } from '@/types/product';
 import { DELETE_ENABLED } from '@/lib/features';
 
@@ -58,30 +58,21 @@ export function birdChanges(initial: BirdForm, now: BirdForm): BirdProductPayloa
 
 export function BirdProductFields({ value, onChange, disabled, portal }: { value: BirdForm; onChange: (v: BirdForm) => void; disabled?: boolean; portal: ProductPortal }) {
   const set = (k: keyof BirdForm, v: string) => onChange({ ...value, [k]: v });
-  const [breeds, setBreeds] = useState<BreedOption[]>([]);
-  useEffect(() => {
-    let live = true;
-    portal.breeds().then((list) => live && setBreeds(list)).catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [portal]);
-  // A product can carry a breed that is no longer on the list; keep it visible so saving does not drop it.
-  const missing = value.breedId && !breeds.some((b) => String(b.id) === value.breedId);
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <label className="text-sm text-foreground">
+      <div className="text-sm text-foreground">
         Breed <Opt />
-        <select className={inputClass} disabled={disabled} value={value.breedId} onChange={(e) => onChange({ ...value, breedId: e.target.value, breedName: breeds.find((b) => String(b.id) === e.target.value)?.name ?? '' })}>
-          <option value="">No breed picked</option>
-          {missing && <option value={value.breedId}>{value.breedName || 'Current breed'}</option>}
-          {breeds.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </select>
-      </label>
+        <SearchPicker
+          value={value.breedId}
+          label={value.breedName}
+          disabled={disabled}
+          placeholder="No breed picked"
+          searchPlaceholder="Search breeds…"
+          clearLabel="No breed"
+          fetchPage={portal.breeds}
+          onChange={(id, name) => onChange({ ...value, breedId: id, breedName: name })}
+        />
+      </div>
       <label className="text-sm text-foreground">
         Bloodline <Opt />
         <input className={inputClass} maxLength={120} disabled={disabled} placeholder="e.g. Janssen" value={value.bloodline} onChange={(e) => set('bloodline', e.target.value)} />

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { UpdateProductPayload } from '@/lib/api/products';
 import { adminProductPortal, type ProductPortal } from '@/lib/products/portal';
-import { flattenCategoryTree } from '@/lib/category-tree';
+import { SearchPicker } from '@/components/ui/search-picker';
 import { ApiError } from '@/lib/api/http';
 import { Opt, Req, RequiredLegend } from '@/components/products/field-tag';
 import { useToast } from '@/components/ui/toast';
@@ -16,8 +16,6 @@ import {
   type SkuDraft,
 } from './product-sku-editor';
 import type { Product, ProductActiveStatus, ProductStatus } from '@/types/product';
-import type { CategoryTreeNode } from '@/types/category';
-import type { Collection } from '@/types/collection';
 import type { Attribute } from '@/types/attribute';
 
 interface FormState {
@@ -70,29 +68,20 @@ export function ProductEditForm({
   const initialBird = useMemo(() => birdFormFrom(current), [current]);
   const [bird, setBird] = useState<BirdForm>(initialBird);
 
-  const [tree, setTree] = useState<CategoryTreeNode[]>([]);
-  const [collections, setCollections] = useState<Collection[]>([]);
+  const [categoryLabel, setCategoryLabel] = useState(product.category?.name ?? '');
+  const [collectionLabel, setCollectionLabel] = useState(product.collection?.name ?? '');
   const [attributes, setAttributes] = useState<Attribute[]>([]);
 
   const [nameError, setNameError] = useState<string | null>(null);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const categoryOptions = useMemo(() => flattenCategoryTree(tree), [tree]);
   const statusChanged = form.status !== initial.status || form.activeStatus !== initial.activeStatus;
   const needsReason =
     (form.status === 'rejected' && initial.status !== 'rejected') ||
     (form.activeStatus === 'suspended' && initial.activeStatus !== 'suspended');
 
   useEffect(() => {
-    portal
-      .categoryTree()
-      .then(setTree)
-      .catch(() => showToast('Failed to load categories.', 'error'));
-    portal
-      .collections()
-      .then(setCollections)
-      .catch(() => showToast('Failed to load collections.', 'error'));
     portal
       .attributes()
       .then(setAttributes)
@@ -190,36 +179,36 @@ export function ProductEditForm({
             {nameError && <p className="mt-1 text-xs text-destructive">{nameError}</p>}
           </label>
 
-          <label className="text-sm text-foreground">
+          <div className="text-sm text-foreground">
             Category <Req />
-            <select
-              className={fieldClass}
+            <SearchPicker
               value={form.categoryId}
-              onChange={(event) => setForm((f) => ({ ...f, categoryId: event.target.value }))}
-            >
-              {categoryOptions.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {'—'.repeat(option.depth)} {option.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              label={categoryLabel}
+              placeholder="— Select category —"
+              searchPlaceholder="Search categories…"
+              fetchPage={portal.categories}
+              onChange={(id, name) => {
+                setForm((f) => ({ ...f, categoryId: id }));
+                setCategoryLabel(name);
+              }}
+            />
+          </div>
 
-          <label className="text-sm text-foreground">
+          <div className="text-sm text-foreground">
             Collection <Opt />
-            <select
-              className={fieldClass}
+            <SearchPicker
               value={form.collectionId}
-              onChange={(event) => setForm((f) => ({ ...f, collectionId: event.target.value }))}
-            >
-              <option value="">— None —</option>
-              {collections.map((collection) => (
-                <option key={collection.id} value={collection.id}>
-                  {collection.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              label={collectionLabel}
+              placeholder="— None —"
+              searchPlaceholder="Search collections…"
+              clearLabel="None"
+              fetchPage={portal.collections}
+              onChange={(id, name) => {
+                setForm((f) => ({ ...f, collectionId: id }));
+                setCollectionLabel(name);
+              }}
+            />
+          </div>
 
           <label className="text-sm text-foreground md:col-span-2">
             Description <Opt />
