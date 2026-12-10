@@ -247,7 +247,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
             </div>
           )}
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="store-buy-row mt-5 flex flex-wrap items-center gap-3">
             <div className="inline-flex items-center rounded-full border border-st-line bg-white">
               <button type="button" aria-label="Fewer" disabled={!canBuy || qty <= 1} onClick={() => setQty((q) => q - 1)} className="h-10 w-10 rounded-full text-lg hover:bg-st-dove disabled:opacity-30">−</button>
               <span className="min-w-8 text-center tabular-nums" aria-live="polite">{qty}</span>

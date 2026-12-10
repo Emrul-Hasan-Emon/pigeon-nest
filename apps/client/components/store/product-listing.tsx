@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { SlidersHorizontal } from 'lucide-react';
 import { getBirdFilters, getCategoryTree, listCollections, listProducts } from '@/lib/api/storefront';
 import { ProductCard } from './product-card';
 import { Pagination } from './pagination';
@@ -100,6 +101,7 @@ export function ProductListing({
 
   const key = `${q}|${sort}|${min}|${max}|${category}|${collection}|${featured}|${breed}|${bloodline}|${vaccinated}|${page}|${pageSize}|${fixed.categoryId}|${fixed.collectionId}|${fixed.sellerId}`;
   const [attempt, setAttempt] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -156,9 +158,28 @@ export function ProductListing({
     topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  const activeCount = [category, collection, breed, bloodline, min || max, vaccinated, featured].filter(Boolean).length;
+
   return (
     <div ref={topRef} className="scroll-mt-28">
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      {/* Phone: one row with a Filters button and Sort; the filters themselves open as a sheet from the bottom. */}
+      <div className="mb-3 flex items-center gap-2 md:hidden">
+        <button type="button" onClick={() => setFiltersOpen(true)} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-st-line bg-white text-sm font-semibold text-st-ink">
+          <SlidersHorizontal className="h-4 w-4" aria-hidden />
+          Filters{activeCount > 0 ? ` (${activeCount})` : ''}
+        </button>
+        <select aria-label="Sort" value={sort} onChange={(e) => update({ sort: e.target.value === 'newest' ? null : e.target.value })} className={`${control} h-11 flex-1`}>
+          {SORTS.map((s) => (
+            <option key={s.value} value={s.value}>{s.label}</option>
+          ))}
+        </select>
+      </div>
+      {filtersOpen && <button type="button" aria-label="Close filters" onClick={() => setFiltersOpen(false)} className="fixed inset-0 z-40 bg-black/40 md:hidden" />}
+      <div className={`store-filters mb-4 flex flex-wrap items-center gap-2 ${filtersOpen ? 'is-open' : ''}`}>
+        <div className="flex items-center justify-between md:hidden">
+          <p className="font-display text-lg font-semibold text-st-ink">Filters</p>
+          <button type="button" onClick={() => setFiltersOpen(false)} className="rounded-full px-3 py-1.5 text-sm font-semibold text-st-teal">Done</button>
+        </div>
         {showCategoryFilter && (
           <select aria-label="Category" value={category} onChange={(e) => update({ category: e.target.value })} className={control}>
             <option value="">All categories</option>
@@ -220,7 +241,7 @@ export function ProductListing({
             Clear filters
           </button>
         )}
-        <label className="ml-auto flex items-center gap-2 text-sm text-st-slate">
+        <label className="ml-auto hidden items-center gap-2 text-sm text-st-slate md:flex">
           Sort
           <select value={sort} onChange={(e) => update({ sort: e.target.value === 'newest' ? null : e.target.value })} className={control}>
             {SORTS.map((s) => (
