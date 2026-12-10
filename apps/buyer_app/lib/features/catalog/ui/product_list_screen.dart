@@ -136,7 +136,7 @@ class _Toolbar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.s),
-          IconButton(onPressed: onFilters, icon: const Icon(Icons.tune), tooltip: 'Filters'),
+          IconButton(onPressed: onFilters, icon: Badge(isLabelVisible: query.filterCount > 0, label: Text('${query.filterCount}'), child: const Icon(Icons.tune)), tooltip: 'Filters'),
           PopupMenuButton<ProductSort>(
             icon: const Icon(Icons.sort),
             onSelected: onSort,
@@ -160,18 +160,44 @@ class _FilterSheet extends StatefulWidget {
 class _FilterSheetState extends State<_FilterSheet> {
   String? _breed;
   String? _bloodline;
+  bool _vaccinated = false;
+  late final TextEditingController _min;
+  late final TextEditingController _max;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
     _breed = widget.current.breed;
     _bloodline = widget.current.bloodline;
+    _vaccinated = widget.current.vaccinated == true;
+    _min = TextEditingController(text: widget.current.minPrice?.toString() ?? '');
+    _max = TextEditingController(text: widget.current.maxPrice?.toString() ?? '');
+  }
+
+  @override
+  void dispose() {
+    _min.dispose();
+    _max.dispose();
+    super.dispose();
+  }
+
+  num? _price(String v) => v.trim().isEmpty ? null : num.tryParse(v.trim());
+
+  void _apply() {
+    final lo = _price(_min.text);
+    final hi = _price(_max.text);
+    if ((_min.text.trim().isNotEmpty && lo == null) || (_max.text.trim().isNotEmpty && hi == null) || (lo != null && lo < 0) || (hi != null && hi < 0)) {
+      return setState(() => _error = 'Enter prices as plain numbers.');
+    }
+    if (lo != null && hi != null && lo > hi) return setState(() => _error = 'The minimum is higher than the maximum.');
+    Navigator.pop(context, widget.current.withFilters(breed: _breed, bloodline: _bloodline, minPrice: lo, maxPrice: hi, vaccinated: _vaccinated));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.m, 0, AppSpacing.m, AppSpacing.l),
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(AppSpacing.m, 0, AppSpacing.m, AppSpacing.l + MediaQuery.of(context).viewInsets.bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,34 +219,22 @@ class _FilterSheetState extends State<_FilterSheet> {
               for (final b in widget.filters.bloodlines) ChoiceChip(label: Text(b), selected: _bloodline == b, onSelected: (sel) => setState(() => _bloodline = sel ? b : null)),
             ],
           ),
+          const SizedBox(height: AppSpacing.m),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Vaccinated only'), value: _vaccinated, onChanged: (v) => setState(() => _vaccinated = v)),
+          Text('Price', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.s),
+          Row(children: [
+            Expanded(child: TextField(controller: _min, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Min \$'))),
+            const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.s), child: Text('–')),
+            Expanded(child: TextField(controller: _max, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Max \$'))),
+          ]),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: AppSpacing.s), child: Text(_error!, style: const TextStyle(color: AppTheme.danger))),
           const SizedBox(height: AppSpacing.l),
           Row(
             children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(context, ProductQuery(search: widget.current.search, categoryId: widget.current.categoryId, collectionId: widget.current.collectionId, sellerId: widget.current.sellerId, featured: widget.current.featured, sort: widget.current.sort)),
-                  child: const Text('Clear'),
-                ),
-              ),
+              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context, widget.current.withFilters()), child: const Text('Clear'))),
               const SizedBox(width: AppSpacing.m),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => Navigator.pop(
-                    context,
-                    ProductQuery(
-                      search: widget.current.search,
-                      categoryId: widget.current.categoryId,
-                      collectionId: widget.current.collectionId,
-                      sellerId: widget.current.sellerId,
-                      featured: widget.current.featured,
-                      breed: _breed,
-                      bloodline: _bloodline,
-                      sort: widget.current.sort,
-                    ),
-                  ),
-                  child: const Text('Apply'),
-                ),
-              ),
+              Expanded(child: FilledButton(onPressed: _apply, child: const Text('Apply'))),
             ],
           ),
         ],
