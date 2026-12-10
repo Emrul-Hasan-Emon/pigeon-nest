@@ -11,6 +11,7 @@ import { AdminCollectionService } from '../../collection/services/admin-collecti
 import { AdminAttributeService } from '../../attribute/services/admin-attribute.service';
 import { ListCollectionQueryDto } from '../../collection/dtos/list-collection-query.dto';
 import { ListAttributeQueryDto } from '../../attribute/dtos/list-attribute-query.dto';
+import { PickQueryDto } from '../../shared/pick-query.dto';
 import { SellerAuthGuard } from '../../../auth/guards/seller-auth.guard';
 
 // Read-only lookups a seller needs to fill in a product form (categories,
@@ -32,10 +33,16 @@ export class SellerCatalogController {
     return this.categoryService.tree({});
   }
 
-  // The breeds a seller can pick from on the product form.
+  // Categories for the product form's search picker: 10 at a time, each with its full path.
+  @Get('categories/options')
+  categoryOptions(@Query() query: PickQueryDto) {
+    return this.categoryService.options(query);
+  }
+
+  // The breeds a seller can pick from on the product form: 10 at a time, searchable.
   @Get('breeds')
-  breeds() {
-    return this.breedService.options();
+  breeds(@Query() query: PickQueryDto) {
+    return this.breedService.options(query);
   }
 
   @Get('collections')

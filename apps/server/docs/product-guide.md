@@ -182,7 +182,7 @@ The facts sit on two levels, depending on what they describe.
 
 | Field | What it means | Limit |
 |---|---|---|
-| **Breed** | Picked from the breed list, for example Homer or Roller. Send `breedId`. The list is kept by admins (`/admin/breeds`); sellers read it from `GET /seller/catalog/breeds`. A product keeps the breed name as a copy, and a rename reaches every product. | A breed id |
+| **Breed** | Picked from the breed list, for example Homer or Roller. Send `breedId`. The list is kept by admins (`/admin/breeds`); sellers read it from `GET /seller/catalog/breeds?search=&cursor=&limit=` (10 at a time, searchable; answers `{ results, nextCursor }`). Categories have the same picker feed: `GET /seller/catalog/categories/options` (and `/admin/categories/options`), in tree order (a parent, then its children), each row with `depth`, its full `path` and `match` (false for a parent shown only so a search result keeps its place in the tree). Collections use the existing list with `?search=&cursor=&limit=`. A product keeps the breed name as a copy, and a rename reaches every product. | A breed id |
 | **Bloodline** | The family line, for example Janssen. | 120 characters |
 | **Bloodline note** | More about the line. | 5,000 characters |
 | **Vaccination note** | The vaccination programme in general, for example "PMV and paratyphoid every year". | 5,000 characters |
