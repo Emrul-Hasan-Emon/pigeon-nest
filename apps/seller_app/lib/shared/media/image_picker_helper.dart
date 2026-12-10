@@ -1,5 +1,6 @@
 import 'package:image_picker/image_picker.dart';
 
+import 'file_kind.dart';
 import 'upload_limits.dart';
 
 /// Picking a picture, one place, so every screen asks the same way (and the
@@ -45,6 +46,32 @@ class ImagePickerHelper {
     }
     if (rejected.isEmpty) return (kept, null);
     final message = rejected.length == 1 ? rejected.first : '${rejected.length} pictures are too large (the limit here is ${UploadLimits.formatMb(UploadLimits.limitFor(kind))}).';
+    return (kept, message);
+  }
+
+  /// Several pictures or videos at once, e.g. a product's media gallery — the plugin's mixed
+  /// photo+video picker, so a seller isn't limited to [pickMultipleFromGallery]'s images only.
+  static Future<List<XFile>> pickMultipleMedia({int? limit}) => _picker.pickMultipleMedia(limit: limit);
+
+  /// Same as [pickMultipleMedia], but rejects whichever picked files are over the server's size
+  /// limit for their own kind (image vs video, sniffed from the file name's extension) — the
+  /// rest are kept, and [error] (if any) names what was dropped.
+  static Future<(List<XFile> files, String? error)> pickMultipleMediaChecked({int? limit}) async {
+    final picked = await pickMultipleMedia(limit: limit);
+    if (picked.isEmpty) return (picked, null);
+    final kept = <XFile>[];
+    final rejected = <String>[];
+    for (final file in picked) {
+      final kind = FileKind.isVideo(file.name) ? 'video' : 'image';
+      final error = await _oversizeError(file, kind);
+      if (error == null) {
+        kept.add(file);
+      } else {
+        rejected.add(error);
+      }
+    }
+    if (rejected.isEmpty) return (kept, null);
+    final message = rejected.length == 1 ? rejected.first : '${rejected.length} files are too large.';
     return (kept, message);
   }
 
