@@ -34,16 +34,18 @@ import { ListSellerProductQueryDto } from '../dtos/list-seller-product-query.dto
 import { UpdateProductMediaFilesDto } from '../dtos/update-product-media-files.dto';
 import { SellerAuthGuard } from '../../../auth/guards/seller-auth.guard';
 import { BulkProductDto } from '../dtos/bulk-product.dto';
+import { FileSizeLimits } from '../../../shared/validation/file-validation.constant';
 
+// mediaFiles may be a video, so the field cap is the video limit; the service re-checks each file's own kind.
 const MEDIA_FILE_FIELDS = FileFieldsInterceptor(
   [
     { name: 'thumbnailImage', maxCount: 1 },
     { name: 'mediaFiles', maxCount: 20 },
   ],
-  { limits: { fileSize: 50 * 1024 * 1024, files: 21 } },
+  { limits: { fileSize: FileSizeLimits.video, files: 21 } },
 );
 
-const PARENT_IMAGE = FileInterceptor('image', { limits: { fileSize: 10 * 1024 * 1024 } });
+const PARENT_IMAGE = FileInterceptor('image', { limits: { fileSize: FileSizeLimits.image } });
 
 interface ProductUploadedFiles {
   thumbnailImage?: Express.Multer.File[];
