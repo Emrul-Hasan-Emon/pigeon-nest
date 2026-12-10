@@ -71,7 +71,7 @@ export function PhoneInput({
 
   return (
     <div className="min-w-0">
-      <div className="flex min-w-0 gap-2">
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
         <select
           aria-label="Country"
           value={country}
@@ -81,7 +81,7 @@ export function PhoneInput({
             setCountry(next);
             emit(next, national);
           }}
-          className="w-44 min-w-0 shrink-0 rounded-md border border-input bg-card px-2 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
+          className="w-full min-w-0 rounded-md border border-input bg-card px-2 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none sm:w-44 sm:shrink-0"
         >
           {countries.map((c) => (
             <option key={c.code} value={c.code}>

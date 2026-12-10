@@ -10,6 +10,7 @@ import { setUserToken } from '@/lib/auth/user-token';
 import { mergeGuestCarts } from '@/lib/api/cart';
 import { safeNextPath, useNextQuery } from '@/lib/auth/next-path';
 import { Container } from '@/components/store/page-parts';
+import { AccountTabs } from '@/components/auth/account-tabs';
 
 export default function UserLoginPage() {
   const router = useRouter();
@@ -45,6 +46,7 @@ export default function UserLoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-md border border-st-line bg-white p-8"
       >
+        <AccountTabs active="buyer" mode="login" />
         <h1 className="font-display mb-1 text-2xl font-semibold text-st-ink">Sign in</h1>
         <p className="mb-6 text-sm text-st-slate">
           Your orders, offers and saved birds are waiting.

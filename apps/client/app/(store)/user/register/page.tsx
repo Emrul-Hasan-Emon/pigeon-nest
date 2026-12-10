@@ -10,6 +10,7 @@ import { setUserToken } from '@/lib/auth/user-token';
 import { safeNextPath, useNextQuery } from '@/lib/auth/next-path';
 import { mergeGuestCarts } from '@/lib/api/cart';
 import { Container } from '@/components/store/page-parts';
+import { AccountTabs } from '@/components/auth/account-tabs';
 
 const INPUT =
   'mt-1 w-full rounded-sm border border-st-line px-3 py-2 text-sm font-normal focus:border-st-teal focus:outline-none focus:ring-2 focus:ring-st-teal/25';
@@ -57,6 +58,7 @@ export default function UserRegisterPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-md border border-st-line bg-white p-8"
       >
+        <AccountTabs active="buyer" mode="register" />
         <h1 className="font-display mb-1 text-2xl font-semibold text-st-ink">Create an account</h1>
         <p className="mb-6 text-sm text-st-slate">
           Register with your phone number and a password.

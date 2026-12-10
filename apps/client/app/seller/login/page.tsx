@@ -8,6 +8,7 @@ import { PhoneInput } from '@/components/phone-input';
 import { sellerLogin } from '@/lib/api/seller-portal';
 import { ApiError } from '@/lib/api/http';
 import { setSellerToken } from '@/lib/auth/seller-token';
+import { AccountTabs } from '@/components/auth/account-tabs';
 
 export default function SellerLoginPage() {
   const router = useRouter();
@@ -63,6 +64,7 @@ export default function SellerLoginPage() {
           <span aria-hidden="true" className="mb-6 grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-sheen-a to-sheen-b text-white md:hidden">
             <Bird className="h-5 w-5" strokeWidth={2} />
           </span>
+          <AccountTabs active="seller" mode="login" />
           <h1 className="font-[family-name:var(--font-serif)] text-4xl font-medium tracking-tight text-foreground">Welcome back</h1>
           <p className="mb-8 mt-2 text-base text-muted-foreground">Sign in with your phone number and password.</p>
 

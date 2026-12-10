@@ -8,6 +8,7 @@ import { PhoneInput } from '@/components/phone-input';
 import { sellerRegister } from '@/lib/api/seller-portal';
 import { ApiError } from '@/lib/api/http';
 import { setSellerToken } from '@/lib/auth/seller-token';
+import { AccountTabs } from '@/components/auth/account-tabs';
 
 function FilePicker({
   label,
@@ -82,6 +83,7 @@ export default function SellerRegisterPage() {
         <span aria-hidden="true" className="mb-5 grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-sheen-a to-sheen-b text-white">
           <Bird className="h-5 w-5" strokeWidth={2} />
         </span>
+        <AccountTabs active="seller" mode="register" />
         <h1 className="mb-1 font-[family-name:var(--font-serif)] text-3xl font-medium tracking-tight text-foreground">Register as a seller</h1>
         <p className="mb-6 text-sm text-muted-foreground">
           Your registration is reviewed by our team. You can sign in right away to track its status.
