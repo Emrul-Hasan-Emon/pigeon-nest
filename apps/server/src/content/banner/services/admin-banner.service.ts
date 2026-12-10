@@ -3,7 +3,6 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  PayloadTooLargeException,
 } from '@nestjs/common';
 import { DatabaseService } from '../../../database/database.service';
 import { FileUploadService } from '../../../file-management/file-upload.service';
@@ -14,7 +13,7 @@ import { CursorPagination } from '../../../shared/decorators/cursor-pagination-p
 import { getCursorPaginateData } from '../../../shared/utils/cursor-paginate.util';
 import { applyDisplayOrderCursor } from '../../../shared/utils/display-order-cursor.util';
 import { likeContains } from '../../../shared/utils/like.util';
-import { assertUploadAllowed } from '../../../shared/utils/upload-validation.util';
+import { assertFileAllowed } from '../../../shared/validation/file-validation.constant';
 import { CreateBannerDto } from '../dtos/create-banner.dto';
 import { UpdateBannerDto } from '../dtos/update-banner.dto';
 import {
@@ -24,7 +23,6 @@ import {
 } from '../dtos/list-banner-query.dto';
 
 const BANNER_FOLDER = StorageFolders.BANNER_IMAGE;
-const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 
 export interface BannerFiles {
   image?: Express.Multer.File;
@@ -221,10 +219,7 @@ export class AdminBannerService {
   }
 
   private assertImage(file: Express.Multer.File) {
-    assertUploadAllowed(file, ['image']);
-    if (file.size > IMAGE_MAX_BYTES) {
-      throw new PayloadTooLargeException('Banner images must be 10MB or smaller');
-    }
+    assertFileAllowed(file, ['image']);
   }
 
   private assertWindow(

@@ -24,14 +24,15 @@ import { CreateBannerDto } from '../dtos/create-banner.dto';
 import { UpdateBannerDto } from '../dtos/update-banner.dto';
 import { ListBannerQueryDto } from '../dtos/list-banner-query.dto';
 import { AdminAuthGuard } from '../../../auth/guards/admin-auth.guard';
+import { FileSizeLimits } from '../../../shared/validation/file-validation.constant';
 
-// multer: 10MB per file (413 when exceeded), at most the two named files.
+// multer: image size cap per file (413 when exceeded), at most the two named files.
 const BANNER_FILE_FIELDS = FileFieldsInterceptor(
   [
     { name: 'image', maxCount: 1 },
     { name: 'mobileImage', maxCount: 1 },
   ],
-  { limits: { fileSize: 10 * 1024 * 1024, files: 2 } },
+  { limits: { fileSize: FileSizeLimits.image, files: 2 } },
 );
 
 interface BannerUploadedFiles {
