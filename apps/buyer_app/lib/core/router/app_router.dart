@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/reviews/ui/seller_reviews_screen.dart';
 import '../../features/addresses/ui/addresses_screen.dart';
 import '../../features/auth/ui/login_screen.dart';
 import '../../features/auth/ui/register_screen.dart';
@@ -55,6 +56,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/products/:id', builder: (_, state) => ProductDetailScreen(id: int.parse(state.pathParameters['id']!))),
       GoRoute(path: '/sellers', builder: (_, _) => const SellersScreen()),
       GoRoute(path: '/sellers/:id', builder: (_, state) => SellerDetailScreen(id: int.parse(state.pathParameters['id']!))),
+      GoRoute(path: '/sellers/:id/reviews', builder: (_, state) => SellerReviewsScreen(sellerId: int.parse(state.pathParameters['id']!))),
       GoRoute(path: '/checkout/:cartId', builder: (_, state) => CheckoutScreen(cartId: int.parse(state.pathParameters['cartId']!))),
       GoRoute(path: '/orders/track', builder: (_, _) => const TrackOrderScreen()),
       GoRoute(

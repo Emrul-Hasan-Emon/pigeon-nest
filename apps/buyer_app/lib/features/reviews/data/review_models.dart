@@ -144,3 +144,29 @@ class ReviewReply {
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
 }
+
+/// One review of any of a seller's products (what the seller's reviews page lists).
+class SellerReview {
+  SellerReview({required this.id, required this.productId, required this.productName, required this.rating, required this.title, required this.comment, required this.images, required this.reviewerName, required this.createdAt});
+  final int id;
+  final int productId;
+  final String productName;
+  final int rating;
+  final String? title;
+  final String? comment;
+  final List<ReviewImage> images;
+  final String reviewerName;
+  final DateTime createdAt;
+
+  factory SellerReview.fromJson(Map<String, dynamic> json) => SellerReview(
+        id: json['id'] as int,
+        productId: json['productId'] as int,
+        productName: json['productName'] as String? ?? '',
+        rating: json['rating'] as int,
+        title: json['title'] as String?,
+        comment: json['comment'] as String?,
+        images: (json['images'] as List? ?? const []).cast<Map<String, dynamic>>().map(ReviewImage.fromJson).toList(),
+        reviewerName: json['reviewerName'] as String? ?? '',
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
+}

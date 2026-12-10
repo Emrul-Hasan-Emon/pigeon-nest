@@ -33,6 +33,14 @@ class ReviewApi {
     return CursorPage(results: (json['results'] as List).cast<Map<String, dynamic>>().map(PublicReview.fromJson).toList(), nextCursor: json['nextCursor'] as int?);
   }
 
+  /// A seller's average, count and star breakdown (from the seller's own page).
+  Future<RatingSummary> sellerSummary(int sellerId) async => RatingSummary.fromJson(await _client.get<Map<String, dynamic>>('/sellers/$sellerId'));
+
+  Future<CursorPage<SellerReview>> sellerList(int sellerId, {int? rating, int? cursor}) async {
+    final json = await _client.get<Map<String, dynamic>>('/review/seller/$sellerId', query: {'rating': ?rating, 'cursor': ?cursor});
+    return CursorPage(results: (json['results'] as List).cast<Map<String, dynamic>>().map(SellerReview.fromJson).toList(), nextCursor: json['nextCursor'] as int?);
+  }
+
   Future<CursorPage<PendingReviewItem>> pending({int? cursor}) async {
     final json = await _client.get<Map<String, dynamic>>('/review/pending', query: {'cursor': ?cursor});
     return CursorPage(results: (json['results'] as List).cast<Map<String, dynamic>>().map(PendingReviewItem.fromJson).toList(), nextCursor: json['nextCursor'] as int?);

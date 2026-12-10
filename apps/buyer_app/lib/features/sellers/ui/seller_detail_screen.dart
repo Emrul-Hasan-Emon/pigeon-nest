@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
+import '../../../shared/widgets/open_web.dart';
 import '../../catalog/data/storefront_api.dart';
 import '../../catalog/data/storefront_models.dart';
 import '../../catalog/ui/product_list_screen.dart';
@@ -18,7 +20,17 @@ class SellerDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(sellerDetailProvider(id));
     return Scaffold(
-      appBar: AppBar(title: Text(async.asData?.value.name ?? 'Seller')),
+      appBar: AppBar(
+        title: Text(async.asData?.value.name ?? 'Seller'),
+        actions: [
+          if (async.asData?.value != null)
+            IconButton(
+              tooltip: 'Share',
+              icon: const Icon(Icons.share_outlined),
+              onPressed: () => shareWeb('/sellers/$id', text: 'See ${async.asData!.value.name}\'s pigeons on The Pigeon Market'),
+            ),
+        ],
+      ),
       body: async.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(message: 'Could not load this seller.', onRetry: () => ref.invalidate(sellerDetailProvider(id))),
@@ -62,6 +74,11 @@ class _Header extends StatelessWidget {
                     Text('${seller.ratingAverage.toStringAsFixed(1)} (${seller.ratingCount})  ·  ${seller.productCount} birds', style: const TextStyle(color: AppTheme.slate, fontSize: 12)),
                   ],
                 ),
+                if (seller.ratingCount > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: TextButton.icon(onPressed: () => context.push('/sellers/${seller.id}/reviews'), icon: const Icon(Icons.rate_review_outlined, size: 18), label: const Text('Read reviews')),
+                  ),
                 if (seller.description != null) ...[
                   const SizedBox(height: AppSpacing.s),
                   Text(seller.description!),
