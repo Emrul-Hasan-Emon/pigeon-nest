@@ -45,6 +45,10 @@ export const ENDPOINTS = {
     },
 
     collections: resource('/collections'),
+    breeds: {
+      ...resource('/breeds'),
+      tree: '/breeds/tree',
+    },
 
     attributes: {
       ...resource('/attributes'),
@@ -195,6 +199,7 @@ export const ENDPOINTS = {
     catalog: {
       categoryTree: '/catalog/categories/tree',
       collections: '/catalog/collections',
+      breeds: '/catalog/breeds',
       attributes: '/catalog/attributes',
     },
   },
