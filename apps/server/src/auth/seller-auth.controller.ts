@@ -11,6 +11,7 @@ import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { SellerAuthService } from './seller-auth.service';
 import { SellerLoginDto } from './dtos/seller-login.dto';
 import { SellerRegisterDto } from './dtos/seller-register.dto';
+import { FileSizeLimits } from '../shared/validation/file-validation.constant';
 
 const REGISTER_FILES = FileFieldsInterceptor(
   [
@@ -18,7 +19,7 @@ const REGISTER_FILES = FileFieldsInterceptor(
     { name: 'nidFrontImage', maxCount: 1 },
     { name: 'nidBackImage', maxCount: 1 },
   ],
-  { limits: { fileSize: 10 * 1024 * 1024, files: 3 } },
+  { limits: { fileSize: FileSizeLimits.image, files: 3 } },
 );
 
 interface RegisterFiles {
