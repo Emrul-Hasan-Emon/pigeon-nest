@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Category } from './entities/category/category.entity';
 import { Collection } from './entities/collection/collection.entity';
+import { Breed } from './entities/breed/breed.entity';
 import { Attribute } from './entities/attribute/attribute.entity';
 import { AttributeValue } from './entities/attribute/attribute-value.entity';
 import { User } from './entities/person/user.entity';
@@ -77,6 +78,7 @@ import { DatabaseService } from './database.service';
 export const DATABASE_ENTITIES = [
   Category,
   Collection,
+  Breed,
   Attribute,
   AttributeValue,
   User,

@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Category } from './entities/category/category.entity';
 import { Collection } from './entities/collection/collection.entity';
+import { Breed } from './entities/breed/breed.entity';
 import { Attribute } from './entities/attribute/attribute.entity';
 import { AttributeValue } from './entities/attribute/attribute-value.entity';
 import { User } from './entities/person/user.entity';
@@ -64,6 +65,7 @@ import { AuthProvider } from './entities/auth/auth-provider.entity';
 export class DatabaseService implements OnApplicationBootstrap {
   category: Repository<Category>;
   collection: Repository<Collection>;
+  breed: Repository<Breed>;
   attribute: Repository<Attribute>;
   attributeValue: Repository<AttributeValue>;
   user: Repository<User>;
@@ -124,6 +126,8 @@ export class DatabaseService implements OnApplicationBootstrap {
   constructor(
     @InjectRepository(Category)
     private categoryRepository: Repository<Category>,
+    @InjectRepository(Breed)
+    private breedRepository: Repository<Breed>,
     @InjectRepository(Collection)
     private collectionRepository: Repository<Collection>,
     @InjectRepository(Attribute)
@@ -223,6 +227,7 @@ export class DatabaseService implements OnApplicationBootstrap {
   onApplicationBootstrap() {
     this.category = this.categoryRepository;
     this.collection = this.collectionRepository;
+    this.breed = this.breedRepository;
     this.attribute = this.attributeRepository;
     this.attributeValue = this.attributeValueRepository;
     this.user = this.userRepository;
