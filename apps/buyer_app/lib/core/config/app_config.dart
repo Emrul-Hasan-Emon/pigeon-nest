@@ -16,6 +16,12 @@ class AppConfig {
     return 'http://$host:3100/v1/api';
   }
 
+  static const _webFromEnv = String.fromEnvironment('WEB_BASE_URL');
+
+  /// The website, for links that are shared or opened in a browser (the seller sign-up, a seller's page).
+  /// Override at build time: --dart-define=WEB_BASE_URL=https://example.com
+  static String get webBaseUrl => _webFromEnv.isNotEmpty ? _webFromEnv : 'https://thepigeonmarket.com';
+
   /// Every buyer route lives under this prefix.
   static String get userApi => '$apiBaseUrl/user';
 
