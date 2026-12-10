@@ -19,6 +19,7 @@ const NAV_GROUPS = [
     items: [
       { href: '/admin/catalog/categories', label: 'Categories', icon: Tags },
       { href: '/admin/catalog/collections', label: 'Collections', icon: Layers },
+      { href: '/admin/catalog/breeds', label: 'Breeds', icon: Bird },
       { href: '/admin/catalog/attributes', label: 'Attributes', icon: SlidersHorizontal },
       { href: '/admin/catalog/products', label: 'Products', icon: Package },
       { href: '/admin/catalog/products/status-history', label: 'Product history', icon: History },
