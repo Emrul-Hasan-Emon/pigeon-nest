@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../shared/widgets/search_picker_sheet.dart';
 import '../../../core/api/api_client.dart';
 import '../../../shared/media/multipart_upload.dart';
 import '../../../shared/paging/cursor_list_controller.dart';
@@ -30,7 +31,7 @@ final productDetailProvider = FutureProvider.autoDispose.family<ProductDetail, i
 
 final productHistoryProvider = FutureProvider.autoDispose.family<List<StatusLine>, int>((ref, id) => ref.watch(productRepositoryProvider).history(id));
 
-/// Categories, collections and attributes change rarely; fetched once per form.
+/// Attributes change rarely; fetched once per form. Categories, breeds and collections are searched as the seller types.
 final formLookupsProvider = FutureProvider.autoDispose<FormLookups>((ref) => ref.watch(productRepositoryProvider).lookups());
 
 class BulkOutcome {
@@ -67,16 +68,31 @@ class ProductRepository {
   }
 
   Future<FormLookups> lookups() async {
-    final tree = await _api.get<List<dynamic>>('/catalog/categories/tree');
-    final collections = await _api.get<Map<String, dynamic>>('/catalog/collections', query: {'limit': 100});
     final attributes = await _api.get<Map<String, dynamic>>('/catalog/attributes', query: {'limit': 100});
-    final breeds = await _api.get<List<dynamic>>('/catalog/breeds');
     return FormLookups(
-      flattenCategories(tree),
-      [for (final c in (collections['results'] as List)) Collection(c as Map<String, dynamic>)],
       [for (final a in (attributes['results'] as List)) Attribute(a as Map<String, dynamic>)],
-      [for (final b in breeds) BreedOption(b as Map<String, dynamic>)],
     );
+  }
+
+  /// One page of categories (with full path) for the picker. 10 at a time.
+  Future<PickPage> categoryPicks(String search, int? cursor) async {
+    final json = await _api.get<Map<String, dynamic>>('/catalog/categories/options', query: {'limit': 10, if (search.isNotEmpty) 'search': search, 'cursor': ?cursor});
+    return PickPage(
+      [for (final c in (json['results'] as List)) PickItem((c as Map)['id'] as int, c['path'] as String, title: c['name'] as String, depth: (c['depth'] as num?)?.toInt() ?? 0, match: c['match'] != false)],
+      (json['nextCursor'] as num?)?.toInt(),
+    );
+  }
+
+  /// One page of breeds for the picker. 10 at a time.
+  Future<PickPage> breedPicks(String search, int? cursor) async {
+    final json = await _api.get<Map<String, dynamic>>('/catalog/breeds', query: {'limit': 10, if (search.isNotEmpty) 'search': search, 'cursor': ?cursor});
+    return PickPage([for (final b in (json['results'] as List)) PickItem((b as Map)['id'] as int, b['name'] as String)], (json['nextCursor'] as num?)?.toInt());
+  }
+
+  /// One page of collections for the picker. 10 at a time.
+  Future<PickPage> collectionPicks(String search, int? cursor) async {
+    final json = await _api.get<Map<String, dynamic>>('/catalog/collections', query: {'limit': 10, if (search.isNotEmpty) 'search': search, 'cursor': ?cursor});
+    return PickPage([for (final c in (json['results'] as List)) PickItem((c as Map)['id'] as int, c['name'] as String)], (json['nextCursor'] as num?)?.toInt());
   }
 
   /// Returns the new product's id.

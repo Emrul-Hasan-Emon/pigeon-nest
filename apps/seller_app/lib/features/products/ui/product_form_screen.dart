@@ -15,6 +15,7 @@ import '../data/product_api.dart';
 import '../data/sku_draft.dart';
 import 'sku_editor_screen.dart';
 import '../../../shared/widgets/section_title.dart';
+import '../../../shared/widgets/search_picker_sheet.dart';
 
 /// Add a product ([productId] null) or edit one. Options (SKUs) are edited on their own screen.
 class ProductFormScreen extends ConsumerWidget {
@@ -60,6 +61,9 @@ class _FormState extends ConsumerState<_Form> {
   late int? _categoryId = _p?.categoryId;
   late int? _collectionId = _p?.collectionId;
   late int? _breedId = _p?.breedId;
+  late String _categoryLabel = _p?.row.categoryName ?? '';
+  late String _breedLabel = _p?.row.breed ?? '';
+  late String _collectionLabel = _p?.collectionName ?? '';
   late bool _startActive = true;
   late final List<SkuDraft> _skus = [for (final s in _p?.skus ?? const <Sku>[]) SkuDraft.fromSku(s)];
   final _removed = <int>[];
@@ -77,14 +81,31 @@ class _FormState extends ConsumerState<_Form> {
   }
 
   Future<void> _pickCategory() async {
-    final picked = await showModalBottomSheet<Category>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _CategorySheet(items: widget.lookups.categories),
-    );
-    FocusManager.instance.primaryFocus?.unfocus();
-    if (picked != null) setState(() => _categoryId = picked.id);
+    final picked = await showSearchPicker(context, title: 'Category', searchHint: 'Search categories', fetch: ref.read(productRepositoryProvider).categoryPicks);
+    if (picked != null) {
+      setState(() {
+        _categoryId = picked.id;
+        _categoryLabel = picked.label;
+      });
+    }
+  }
+
+  Future<void> _pickCollection() async {
+    final picked = await showSearchPicker(context, title: 'Collection', searchHint: 'Search collections', fetch: ref.read(productRepositoryProvider).collectionPicks, clearLabel: 'None');
+    if (picked == null) return;
+    setState(() {
+      _collectionId = picked.id == 0 ? null : picked.id;
+      _collectionLabel = picked.label;
+    });
+  }
+
+  Future<void> _pickBreed() async {
+    final picked = await showSearchPicker(context, title: 'Breed', searchHint: 'Search breeds', fetch: ref.read(productRepositoryProvider).breedPicks, clearLabel: 'No breed');
+    if (picked == null) return;
+    setState(() {
+      _breedId = picked.id == 0 ? null : picked.id;
+      _breedLabel = picked.label;
+    });
   }
 
   Future<void> _editSku(SkuDraft? draft) async {
@@ -186,7 +207,6 @@ class _FormState extends ConsumerState<_Form> {
 
   @override
   Widget build(BuildContext context) {
-    final category = widget.lookups.categories.where((c) => c.id == _categoryId).firstOrNull;
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: SingleChildScrollView(
@@ -200,16 +220,16 @@ class _FormState extends ConsumerState<_Form> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Category'),
-                subtitle: Text(category?.path ?? 'Choose one'),
+                subtitle: Text(_categoryId == null ? 'Choose one' : _categoryLabel),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _pickCategory,
               ),
-              DropdownButtonFormField<int?>(
-                initialValue: widget.lookups.collections.any((c) => c.id == _collectionId) ? _collectionId : null,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Collection (optional)'),
-                items: [const DropdownMenuItem<int?>(value: null, child: Text('None')), for (final c in widget.lookups.collections) DropdownMenuItem<int?>(value: c.id, child: Text(c.name))],
-                onChanged: (v) => setState(() => _collectionId = v),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Collection (optional)'),
+                subtitle: Text(_collectionId == null ? 'None' : _collectionLabel),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _pickCollection,
               ),
               if (!_editing) SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Switch on right away'), subtitle: const Text('Buyers see it as soon as it is saved.'), value: _startActive, onChanged: (v) => setState(() => _startActive = v)),
             ]),
@@ -248,17 +268,12 @@ class _FormState extends ConsumerState<_Form> {
               OutlinedButton.icon(onPressed: () => _editSku(null), icon: const Icon(Icons.add), label: const Text('Add an option')),
             ]),
             _section('About the birds (optional)', [
-              DropdownButtonFormField<int?>(
-                initialValue: _breedId,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Breed'),
-                items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('No breed picked')),
-                  // A breed switched off since the product was saved stays visible, so saving does not drop it.
-                  if (_breedId != null && !widget.lookups.breeds.any((b) => b.id == _breedId)) DropdownMenuItem<int?>(value: _breedId, child: Text(_p?.row.breed ?? 'Current breed')),
-                  for (final b in widget.lookups.breeds) DropdownMenuItem<int?>(value: b.id, child: Text(b.name)),
-                ],
-                onChanged: (v) => setState(() => _breedId = v),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Breed'),
+                subtitle: Text(_breedId == null ? 'No breed picked' : _breedLabel),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _pickBreed,
               ),
               TextFormField(controller: _bloodline, maxLength: 120, decoration: const InputDecoration(labelText: 'Bloodline')),
               TextFormField(controller: _bloodlineNote, maxLines: 3, decoration: const InputDecoration(labelText: 'Bloodline note')),
@@ -283,38 +298,4 @@ class _FormState extends ConsumerState<_Form> {
         padding: const EdgeInsets.only(bottom: AppSpacing.m),
         child: AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [SectionTitle(title), ...children])),
       );
-}
-
-class _CategorySheet extends StatefulWidget {
-  const _CategorySheet({required this.items});
-  final List<Category> items;
-
-  @override
-  State<_CategorySheet> createState() => _CategorySheetState();
-}
-
-class _CategorySheetState extends State<_CategorySheet> {
-  String _q = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = widget.items.where((c) => c.path.toLowerCase().contains(_q.toLowerCase())).toList();
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: SafeArea(
-        child: SizedBox(
-        height: MediaQuery.of(context).size.height * 0.75,
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.m),
-            child: TextField(autofocus: true, decoration: const InputDecoration(hintText: 'Search categories', prefixIcon: Icon(Icons.search)), onChanged: (v) => setState(() => _q = v)),
-          ),
-          Expanded(
-            child: ListView(children: [for (final c in shown) ListTile(title: Text(c.path), onTap: () => Navigator.pop(context, c))]),
-          ),
-        ]),
-      ),
-      ),
-    );
-  }
 }

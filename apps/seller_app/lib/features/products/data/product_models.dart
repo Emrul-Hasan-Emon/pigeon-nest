@@ -166,41 +166,6 @@ class StatusLine {
   final DateTime at;
 }
 
-class Category {
-  Category(this.id, this.name, this.path);
-  final int id;
-  final String name, path;
-}
-
-/// Flattens the category tree into "Electronics > Mobiles" rows.
-List<Category> flattenCategories(List<dynamic> tree, [String prefix = '']) {
-  final out = <Category>[];
-  for (final n in tree) {
-    final m = n as Map<String, dynamic>;
-    final path = prefix.isEmpty ? m['name'] as String : '$prefix > ${m['name']}';
-    out.add(Category(_i(m['id']), m['name'] as String, path));
-    out.addAll(flattenCategories(m['children'] as List? ?? const [], path));
-  }
-  return out;
-}
-
-/// One breed on the admin list; sellers pick from these.
-class BreedOption {
-  BreedOption(Map<String, dynamic> j)
-      : id = _i(j['id']),
-        name = j['name'] as String? ?? '';
-  final int id;
-  final String name;
-}
-
-class Collection {
-  Collection(Map<String, dynamic> j)
-      : id = _i(j['id']),
-        name = j['name'] as String? ?? '';
-  final int id;
-  final String name;
-}
-
 class AttributeValue {
   AttributeValue(Map<String, dynamic> j)
       : id = _i(j['id']),
@@ -219,11 +184,8 @@ class Attribute {
   final List<AttributeValue> values;
 }
 
-/// What the product form needs to offer: categories, collections and attributes.
+/// What the product form needs to offer up front: the attributes. The rest is searched.
 class FormLookups {
-  FormLookups(this.categories, this.collections, this.attributes, this.breeds);
-  final List<Category> categories;
-  final List<Collection> collections;
+  FormLookups(this.attributes);
   final List<Attribute> attributes;
-  final List<BreedOption> breeds;
 }
