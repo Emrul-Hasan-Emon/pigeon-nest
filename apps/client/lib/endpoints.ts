@@ -41,6 +41,7 @@ export const ENDPOINTS = {
     categories: {
       ...resource('/categories'),
       tree: '/categories/tree',
+      options: '/categories/options',
       parentChain: '/categories/parent-chain',
     },
 
@@ -48,6 +49,7 @@ export const ENDPOINTS = {
     breeds: {
       ...resource('/breeds'),
       tree: '/breeds/tree',
+      options: '/breeds/options',
     },
 
     attributes: {
@@ -198,6 +200,7 @@ export const ENDPOINTS = {
     ...staffOrders,
     catalog: {
       categoryTree: '/catalog/categories/tree',
+      categoryOptions: '/catalog/categories/options',
       collections: '/catalog/collections',
       breeds: '/catalog/breeds',
       attributes: '/catalog/attributes',

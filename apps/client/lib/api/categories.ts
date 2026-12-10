@@ -1,4 +1,5 @@
 import { http } from './http';
+import { PICK_PAGE_SIZE, type PickPage } from '@/components/ui/search-picker';
 import { ENDPOINTS } from '../endpoints';
 import type {
   Category,
@@ -66,4 +67,11 @@ export function getParentChain(categoryIds: number[]) {
   return http.get<CategoryWithParents[]>(ENDPOINTS.admin.categories.parentChain, {
     categoryIds: categoryIds.join(','),
   });
+}
+
+/** Active categories (with their full path) for the product form's search picker. */
+export function pickCategories(search: string, cursor: number | null): Promise<PickPage> {
+  return http
+    .get<{ results: { id: number; name: string; path: string; depth: number; match: boolean }[]; nextCursor: number | null }>(ENDPOINTS.admin.categories.options, { search: search || undefined, cursor: cursor ?? undefined, limit: PICK_PAGE_SIZE })
+    .then((r) => ({ items: r.results.map((c) => ({ id: c.id, label: c.path, title: c.name, depth: c.depth, match: c.match })), nextCursor: r.nextCursor }));
 }

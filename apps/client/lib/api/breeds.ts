@@ -1,11 +1,11 @@
 import { http } from './http';
+import { PICK_PAGE_SIZE, type PickPage } from '@/components/ui/search-picker';
 import { ENDPOINTS } from '../endpoints';
 import type {
   Breed,
   BreedListParams,
   BreedListResponse,
   BreedTreeNode,
-  BreedOption,
 } from '@/types/breed';
 
 export interface BreedWritePayload {
@@ -62,9 +62,9 @@ export function getBreedTree(breedName?: string) {
   return http.get<BreedTreeNode[]>(ENDPOINTS.admin.breeds.tree, { breedName });
 }
 
-/** Every active breed, for a dropdown. */
-export function listBreedOptions(): Promise<BreedOption[]> {
+/** Active breeds for the product form's search picker. */
+export function pickBreeds(search: string, cursor: number | null): Promise<PickPage> {
   return http
-    .get<BreedListResponse>(ENDPOINTS.admin.breeds.list, { isActive: true, limit: 100 })
-    .then((r) => [...r.results].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name)).map(({ id, name }) => ({ id, name })));
+    .get<{ results: { id: number; name: string }[]; nextCursor: number | null }>(ENDPOINTS.admin.breeds.options, { search: search || undefined, cursor: cursor ?? undefined, limit: PICK_PAGE_SIZE })
+    .then((r) => ({ items: r.results.map((b) => ({ id: b.id, label: b.name })), nextCursor: r.nextCursor }));
 }

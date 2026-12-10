@@ -1,4 +1,5 @@
 import { http } from './http';
+import { PICK_PAGE_SIZE, type PickPage } from '@/components/ui/search-picker';
 import { ENDPOINTS } from '../endpoints';
 import type {
   Collection,
@@ -44,6 +45,13 @@ function buildBody(
 
 export function listCollections(params: CollectionListParams) {
   return http.get<CollectionListResponse>(ENDPOINTS.admin.collections.list, { ...params });
+}
+
+/** Active collections for the product form's search picker. */
+export function pickCollections(search: string, cursor: number | null): Promise<PickPage> {
+  return http
+    .get<CollectionListResponse>(ENDPOINTS.admin.collections.list, { isActive: true, search: search || undefined, cursor: cursor ?? undefined, limit: PICK_PAGE_SIZE })
+    .then((r) => ({ items: r.results.map((c) => ({ id: c.id, label: c.name })), nextCursor: r.nextCursor }));
 }
 
 export function createCollection(payload: CollectionWritePayload) {

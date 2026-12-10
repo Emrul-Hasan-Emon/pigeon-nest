@@ -36,9 +36,3 @@ export interface BreedFormValues {
   isActive: boolean;
   image: File | null;
 }
-
-/** What a dropdown needs. */
-export interface BreedOption {
-  id: number;
-  name: string;
-}

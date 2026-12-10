@@ -9,10 +9,9 @@ import {
   type UpdateProductPayload,
 } from './products';
 import type { Product, ProductListResponse, SellerProductListParams } from '@/types/product';
-import type { CategoryTreeNode } from '@/types/category';
 import type { CollectionListResponse } from '@/types/collection';
 import type { AttributeListResponse } from '@/types/attribute';
-import type { BreedOption } from '@/types/breed';
+import { PICK_PAGE_SIZE, type PickPage } from '@/components/ui/search-picker';
 import type { BulkProductPayload, BulkProductResult } from '@/types/product';
 
 // The seller's own products. A seller cannot send sellerId, isFeatured,
@@ -51,16 +50,22 @@ export function removeMyProductParent(productId: number, skuId: number, role: 's
 }
 
 // Read-only lookups for the product form.
-export function getSellerCategoryTree() {
-  return sellerHttp.get<CategoryTreeNode[]>(ENDPOINTS.seller.catalog.categoryTree);
+export function pickSellerCategories(search: string, cursor: number | null): Promise<PickPage> {
+  return sellerHttp
+    .get<{ results: { id: number; name: string; path: string; depth: number; match: boolean }[]; nextCursor: number | null }>(ENDPOINTS.seller.catalog.categoryOptions, { search: search || undefined, cursor: cursor ?? undefined, limit: PICK_PAGE_SIZE })
+    .then((r) => ({ items: r.results.map((c) => ({ id: c.id, label: c.path, title: c.name, depth: c.depth, match: c.match })), nextCursor: r.nextCursor }));
 }
 
-export function listSellerCollections() {
-  return sellerHttp.get<CollectionListResponse>(ENDPOINTS.seller.catalog.collections, { limit: 100 });
+export function pickSellerCollections(search: string, cursor: number | null): Promise<PickPage> {
+  return sellerHttp
+    .get<CollectionListResponse>(ENDPOINTS.seller.catalog.collections, { search: search || undefined, cursor: cursor ?? undefined, limit: PICK_PAGE_SIZE })
+    .then((r) => ({ items: r.results.map((c) => ({ id: c.id, label: c.name })), nextCursor: r.nextCursor }));
 }
 
-export function listSellerBreeds() {
-  return sellerHttp.get<BreedOption[]>(ENDPOINTS.seller.catalog.breeds);
+export function pickSellerBreeds(search: string, cursor: number | null): Promise<PickPage> {
+  return sellerHttp
+    .get<{ results: { id: number; name: string }[]; nextCursor: number | null }>(ENDPOINTS.seller.catalog.breeds, { search: search || undefined, cursor: cursor ?? undefined, limit: PICK_PAGE_SIZE })
+    .then((r) => ({ items: r.results.map((b) => ({ id: b.id, label: b.name })), nextCursor: r.nextCursor }));
 }
 
 export function listSellerAttributes() {
