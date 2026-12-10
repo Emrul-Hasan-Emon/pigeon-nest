@@ -7,6 +7,7 @@ import { ApiError } from '@/lib/api/http';
 import { clearSellerToken, getSellerToken } from '@/lib/auth/seller-token';
 import type { Actor, Attachment, OrderStatus, PaymentStatus, StaffRole } from '@/types/order';
 import { plainMoney } from '@/lib/money';
+import { formatMb, oversizeMessage, useUploadLimits } from '@/lib/upload-limits';
 
 export const field =
   'rounded-md border border-input bg-card px-3 py-2 text-sm focus:ring-2 focus:ring-ring focus:outline-none';
@@ -101,6 +102,10 @@ export function FilePicker({
   onChange: (files: File[]) => void;
   max?: number;
 }) {
+  const { limits } = useUploadLimits();
+  const maxBytes = limits.document;
+  const [error, setError] = useState<string | null>(null);
+
   return (
     <div>
       <input
@@ -109,6 +114,13 @@ export function FilePicker({
         accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
         onChange={(e) => {
           const picked = Array.from(e.target.files ?? []);
+          const tooBig = picked.find((f) => f.size > maxBytes);
+          if (tooBig) {
+            setError(oversizeMessage(tooBig.name, tooBig.size, maxBytes));
+            e.target.value = '';
+            return;
+          }
+          setError(null);
           onChange([...files, ...picked].slice(0, max));
           e.target.value = '';
         }}
@@ -126,7 +138,10 @@ export function FilePicker({
           ))}
         </ul>
       )}
-      <p className="mt-1 text-xs text-muted-foreground">Images, PDF, Word, Excel, text or CSV. Up to {max} files, 10 MB each.</p>
+      {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+      <p className="mt-1 text-xs text-muted-foreground">
+        Images, PDF, Word, Excel, text or CSV. Up to {max} files, {formatMb(maxBytes)} each.
+      </p>
     </div>
   );
 }
