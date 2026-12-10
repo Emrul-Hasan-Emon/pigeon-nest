@@ -3,7 +3,6 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  PayloadTooLargeException,
 } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { PaymentGateway } from '../../database/entities/payment/payment-gateway.entity';
@@ -14,7 +13,7 @@ import { CursorPagination } from '../../shared/decorators/cursor-pagination-para
 import { getCursorPaginateData } from '../../shared/utils/cursor-paginate.util';
 import { likeContains } from '../../shared/utils/like.util';
 import { slugify } from '../../shared/utils/slugify.util';
-import { assertUploadAllowed } from '../../shared/utils/upload-validation.util';
+import { assertFileAllowed, FileSizeOverrides } from '../../shared/validation/file-validation.constant';
 import {
   CreatePaymentGatewayDto,
   ListPaymentGatewayQueryDto,
@@ -28,7 +27,6 @@ import {
 } from '../utils/payment-gateway.util';
 
 const ICON_FOLDER = StorageFolders.PAYMENT_GATEWAY_ICON;
-const ICON_MAX_BYTES = 2 * 1024 * 1024;
 const ACCOUNT_FIELDS: AccountField[] = ['accountName', 'accountNumber', 'bankName', 'branchName'];
 
 type AccountValues = Partial<Record<AccountField, string | null>>;
@@ -176,10 +174,7 @@ export class AdminPaymentGatewayService {
   }
 
   private assertIcon(file: Express.Multer.File) {
-    assertUploadAllowed(file, ['image']);
-    if (file.size > ICON_MAX_BYTES) {
-      throw new PayloadTooLargeException('The icon must be 2MB or smaller');
-    }
+    assertFileAllowed(file, ['image'], { maxBytes: FileSizeOverrides.paymentGatewayIcon });
   }
 
   private async assertNameFree(name: string, exceptId?: number) {

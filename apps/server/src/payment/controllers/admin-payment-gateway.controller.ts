@@ -27,8 +27,9 @@ import {
 } from '../dtos/payment-gateway.dtos';
 import { AdminPaymentGatewayService } from '../services/admin-payment-gateway.service';
 import { AdminAuthGuard } from '../../auth/guards/admin-auth.guard';
+import { FileSizeOverrides } from '../../shared/validation/file-validation.constant';
 
-const ICON = FileInterceptor('icon', { limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
+const ICON = FileInterceptor('icon', { limits: { fileSize: FileSizeOverrides.paymentGatewayIcon, files: 1 } });
 
 @UseGuards(AdminAuthGuard)
 @Controller({ path: 'api/admin/payment-gateways', version: '1' })
