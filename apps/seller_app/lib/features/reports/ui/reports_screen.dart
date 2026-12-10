@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/export/csv_export.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
+import '../data/report_models.dart';
 import '../data/reports_api.dart';
 import 'report_view.dart';
 
@@ -20,6 +22,12 @@ const _options = <String, List<(String, String)>>{
 };
 
 String _day(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+Future<void> _exportReportCsv(Report r) => shareCsv(
+      filename: '${r.title.replaceAll(RegExp('[^A-Za-z0-9]+'), '-').toLowerCase()}.csv',
+      headers: [for (final c in r.columns) c.label],
+      rows: [for (final row in r.rows) [for (final c in r.columns) row[c.key]]],
+    );
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -52,7 +60,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ]),
         );
     return Scaffold(
-      appBar: AppBar(title: const Text('Reports')),
+      appBar: AppBar(title: const Text('Reports'), actions: [
+        if (data.value != null && data.value!.rows.isNotEmpty)
+          IconButton(tooltip: 'Export CSV', icon: const Icon(Icons.ios_share), onPressed: () => _exportReportCsv(data.value!)),
+      ]),
       body: Column(children: [
         const SizedBox(height: AppSpacing.s),
         chips(_reports, _report, (v) => setState(() {

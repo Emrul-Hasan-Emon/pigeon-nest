@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/auth/auth_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/format/money.dart';
 import '../../../shared/widgets/app_card.dart';
@@ -10,8 +11,9 @@ import '../../../shared/widgets/key_value.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/section_title.dart';
 import '../data/reports_api.dart';
+import 'statement_pdf.dart';
 
-const _lines = [
+const statementLines = [
   ('Sales', 'sales'),
   ('System commission', 'systemCommission'),
   ('Refunds', 'refunds'),
@@ -44,7 +46,10 @@ class _StatementsScreenState extends ConsumerState<StatementsScreen> {
     final data = ref.watch(statementProvider(key));
     final isNow = _month(DateTime.now()) == key;
     return Scaffold(
-      appBar: AppBar(title: const Text('Statements')),
+      appBar: AppBar(title: const Text('Statements'), actions: [
+        if (data.value != null)
+          IconButton(tooltip: 'Share statement', icon: const Icon(Icons.ios_share), onPressed: () => shareStatement(context, data.value!, shopName: ref.read(authProvider).shopName ?? 'The Pigeon Market')),
+      ]),
       body: Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           IconButton(onPressed: () => _move(-1), icon: const Icon(Icons.chevron_left)),
@@ -59,7 +64,7 @@ class _StatementsScreenState extends ConsumerState<StatementsScreen> {
               AppCard(
                 child: Column(children: [
                   KeyValue('Paid orders', '${(s.figures['paidOrders'] ?? 0).toInt()}'),
-                  for (final (label, k) in _lines) KeyValue(label, formatUsd(s.figures[k] ?? 0), bold: k == 'youKeep' || k == 'owedAtEnd'),
+                  for (final (label, k) in statementLines) KeyValue(label, formatUsd(s.figures[k] ?? 0), bold: k == 'youKeep' || k == 'owedAtEnd'),
                 ]),
               ),
               _group('Orders', s.orders, (r) => ('${r['orderNumber']} · ${r['date']}', 'Sales ${formatUsd((r['amount'] as num?) ?? 0)}, commission ${formatUsd((r['systemCommission'] as num?) ?? 0)}', formatUsd((r['youKeep'] as num?) ?? 0))),

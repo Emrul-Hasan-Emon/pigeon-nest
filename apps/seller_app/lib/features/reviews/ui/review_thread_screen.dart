@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -47,6 +48,16 @@ class _ReviewThreadScreenState extends ConsumerState<ReviewThreadScreen> {
     if (result != null) await _run(() => send(result.$1, result.$2), done: 'Reported. A moderator will look at it.');
   }
 
+  void _share() {
+    final lines = [
+      '${r.rating}/5 — ${r.productName}',
+      if (r.title != null) r.title!,
+      if (r.comment != null) r.comment!,
+      '— ${r.reviewerName}',
+    ];
+    SharePlus.instance.share(ShareParams(text: lines.join('\n')));
+  }
+
   Widget _replies(int? parentId, int depth) {
     final data = ref.watch(repliesProvider((reviewId: r.id, parentId: parentId)));
     return data.when(
@@ -86,7 +97,7 @@ class _ReviewThreadScreenState extends ConsumerState<ReviewThreadScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Review')),
+        appBar: AppBar(title: const Text('Review'), actions: [IconButton(tooltip: 'Share', icon: const Icon(Icons.ios_share), onPressed: _share)]),
         body: ListView(padding: const EdgeInsets.all(AppSpacing.m), children: [
           AppCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

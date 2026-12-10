@@ -82,3 +82,58 @@ Future<void> shareInvoice(BuildContext context, OrderDetail o, {String shopName 
     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not make the invoice.')));
   }
 }
+
+/// Builds a packing slip — what to pack, no prices — as a PDF the seller can share or print.
+Future<List<int>> buildPackingSlip(OrderDetail o, {required String shopName}) async {
+  final doc = pw.Document();
+  final bold = pw.TextStyle(fontWeight: pw.FontWeight.bold);
+
+  doc.addPage(pw.MultiPage(
+    pageFormat: PdfPageFormat.a4,
+    margin: const pw.EdgeInsets.all(36),
+    build: (_) => [
+      pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
+        pw.Text(shopName, style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+        pw.Text('PACKING SLIP', style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+      ]),
+      pw.SizedBox(height: 12),
+      pw.Text('Order ${o.row.orderNumber}'),
+      pw.Text('Date: ${formatDate(o.row.createdAt)}'),
+      pw.SizedBox(height: 14),
+      pw.Text('Ship to', style: bold),
+      pw.Text(o.recipient ?? o.row.customer.name),
+      if (o.recipientPhone != null) pw.Text(o.recipientPhone!),
+      for (final l in o.addressLines) pw.Text(l),
+      if (o.customerNote != null && o.customerNote!.isNotEmpty) ...[
+        pw.SizedBox(height: 10),
+        pw.Text('Note from buyer', style: bold),
+        pw.Text(o.customerNote!),
+      ],
+      pw.SizedBox(height: 16),
+      pw.TableHelper.fromTextArray(
+        headers: ['Item', 'Qty'],
+        data: [
+          for (final i in o.items)
+            [
+              [i.productName, if (i.skuLabel != null) i.skuLabel!, ...i.birdLines].join('\n'),
+              '${i.quantity}',
+            ],
+        ],
+        headerStyle: bold,
+        cellAlignments: {1: pw.Alignment.centerRight},
+        border: pw.TableBorder(bottom: const pw.BorderSide(width: 0.5)),
+      ),
+    ],
+  ));
+  return doc.save();
+}
+
+/// Opens the system share/print sheet with the packing-slip PDF.
+Future<void> sharePackingSlip(BuildContext context, OrderDetail o, {String shopName = 'The Pigeon Market'}) async {
+  try {
+    final bytes = await buildPackingSlip(o, shopName: shopName);
+    await Printing.sharePdf(bytes: Uint8List.fromList(bytes), filename: 'packing-slip-${o.row.orderNumber}.pdf');
+  } catch (_) {
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not make the packing slip.')));
+  }
+}

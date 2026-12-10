@@ -58,7 +58,7 @@ lib/features/<feature>/
 | Payments on an order | `features/orders/` | `POST /order/:id/payments`, `.../payments/:paymentId/reverse` | same | `order-flow.md` | done |
 | Order updates | `features/orders/` | `POST /order/:id/updates` | same | `order-flow.md` | done |
 | New order | `features/orders/` | `GET /order/catalog`, `/order/customers`, `/order/options`, customer addresses, `POST /order` | `/seller/orders/new` | `order-flow.md` | done |
-| Invoice PDF | `features/orders/` | (built on the phone) | `/seller/orders/[id]/print` | | done |
+| Invoice and packing-slip PDFs | `features/orders/ui/invoice.dart` | (built on the phone) | `/seller/orders/[id]/print` | | done |
 
 ### Products (phase 4)
 
@@ -79,8 +79,8 @@ lib/features/<feature>/
 | Returns | `features/returns/` | `GET /returns`, `GET /returns/:id`, `POST .../accept`, `processing`, `reject`, `returning-money` | `/seller/returns` | `returns-flow.md` | done |
 | Refunds | `features/returns/` | `GET /order/refunds`, `.../summary`, `.../:id`, `POST .../:id/status` | `/seller/refunds` | `returns-flow.md` | done |
 | System commission | `features/commission/` | `GET /commission/balance`, `history`, `setting/history`, `disbursements`, `disbursements/:id` | `/seller/commission` | `commission-flow.md` | done |
-| Statements | `features/reports/` | `GET /reports/statement` | `/seller/statements` | `report-flow.md` | done |
-| Reports | `features/reports/` | `GET /reports/sales`, `orders`, `products`, `returns`, `earnings` | `/seller/reports` | `report-flow.md` | done |
+| Statements | `features/reports/`, `ui/statement_pdf.dart` | `GET /reports/statement` | `/seller/statements` | `report-flow.md` | done (shareable/printable PDF) |
+| Reports | `features/reports/`, `shared/export/csv_export.dart` | `GET /reports/sales`, `orders`, `products`, `returns`, `earnings` | `/seller/reports` | `report-flow.md` | done (CSV export) |
 
 ### Customers (phase 6)
 
@@ -88,7 +88,7 @@ lib/features/<feature>/
 |---|---|---|---|---|---|
 | Price offers | `features/offers/` | `GET /proposals`, `summary`, `:id`, `accept`, `counter`, `reject` | `/seller/offers` | `proposals-flow.md` | done |
 | Questions | `features/questions/` | `GET /questions`, `summary`, `POST .../:id/answer` | `/seller/questions` | | done |
-| Reviews | `features/reviews/` | `GET /review`, `summary`, replies, reports | `/seller/reviews` | `review-flow.md` | done |
+| Reviews | `features/reviews/` | `GET /review`, `summary`, replies, reports | `/seller/reviews` | `review-flow.md` | done (share a review) |
 | Wishlist insights | `features/wishlist/` | `GET /wishlist/insights` | `/seller/wishlist` | `wishlist-flow.md` | done |
 
 ### Help and release (phases 7 and 8)
