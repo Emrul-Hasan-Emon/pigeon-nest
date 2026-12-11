@@ -20,6 +20,16 @@ import '../../../shared/widgets/image_thumb.dart';
 import '../../../shared/widgets/key_value.dart';
 import '../../../shared/widgets/section_title.dart';
 import '../../../shared/format/text.dart';
+import '../../payments/data/payments_api.dart';
+import '../../returns/ui/returns_screen.dart' show returnTone;
+import '../../returns/ui/refunds_screen.dart' show refundTone;
+
+StatusTone claimTone(String s) => switch (s) {
+      'confirmed' => StatusTone.success,
+      'rejected' => StatusTone.danger,
+      'pending' => StatusTone.warning,
+      _ => StatusTone.neutral,
+    };
 
 class OrderDetailScreen extends ConsumerWidget {
   const OrderDetailScreen({super.key, required this.orderId});
@@ -128,6 +138,60 @@ class _BodyState extends ConsumerState<_Body> {
     }
   }
 
+  Future<void> _confirmClaim(OrderClaimRef c) async {
+    final amount = TextEditingController(text: c.amount.toStringAsFixed(2));
+    final note = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Confirm this payment'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('Only confirm after the money reached you. Change the amount if you got a different one.'),
+          const SizedBox(height: AppSpacing.m),
+          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Amount received (USD)', prefixText: '\$ ')),
+          const SizedBox(height: AppSpacing.s),
+          TextField(controller: note, maxLength: 500, decoration: const InputDecoration(labelText: 'Note (optional)')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Back')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(minimumSize: const Size(110, 48)), child: const Text('Confirm')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final value = double.tryParse(amount.text.trim());
+    if (value == null || value < 0.01) return _say('Enter an amount of 0.01 or more.');
+    try {
+      await ref.read(paymentsApiProvider).confirmClaim(c.id, amount: value, note: note.text);
+      _refresh();
+    } on ApiException catch (e) {
+      if (mounted) _say(e.message);
+    }
+  }
+
+  Future<void> _rejectClaim(OrderClaimRef c) async {
+    final reason = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reject this payment'),
+        content: TextField(controller: reason, maxLength: 500, decoration: const InputDecoration(labelText: 'Why? The buyer sees this')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Back')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(minimumSize: const Size(110, 48), backgroundColor: AppTheme.danger), child: const Text('Reject')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    if (reason.text.trim().length < 3) return _say('Write a reason of at least 3 characters.');
+    try {
+      await ref.read(paymentsApiProvider).rejectClaim(c.id, reason.text);
+      _refresh();
+    } on ApiException catch (e) {
+      if (mounted) _say(e.message);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final r = o.row;
@@ -175,6 +239,9 @@ class _BodyState extends ConsumerState<_Body> {
         _customer(),
         const SizedBox(height: AppSpacing.m),
         _payments(),
+        if (o.returns.isNotEmpty) ...[const SizedBox(height: AppSpacing.m), _returns()],
+        if (o.refunds.isNotEmpty) ...[const SizedBox(height: AppSpacing.m), _refunds()],
+        if (o.claims.isNotEmpty) ...[const SizedBox(height: AppSpacing.m), _claims()],
         const SizedBox(height: AppSpacing.m),
         _updates(),
         const SizedBox(height: AppSpacing.m),
@@ -263,6 +330,90 @@ class _BodyState extends ConsumerState<_Body> {
                 if (p.reversalReason != null) Text('Reversed: ${p.reversalReason}', style: const TextStyle(color: AppTheme.danger, fontSize: 13)),
                 if (p.attachments.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: AttachmentStrip(p.attachments)),
                 if (p.canReverse) TextButton(onPressed: _busy ? null : () => _reverse(p), child: const Text('Reverse this payment')),
+              ]),
+            ),
+        ]),
+      );
+
+  Widget _returns() => AppCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SectionTitle('Returns'),
+          for (final ret in o.returns)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: InkWell(
+                onTap: () async {
+                  await context.push('/more/returns/${ret.id}');
+                  _refresh();
+                },
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(ret.returnNumber, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Text(ret.fullOrder ? 'Whole order' : '${ret.itemCount} ${ret.itemCount == 1 ? 'item' : 'items'}', style: const TextStyle(color: AppTheme.neutral, fontSize: 13)),
+                    ]),
+                  ),
+                  StatusBadge(label: statusLabel(ret.status), tone: returnTone(ret.status)),
+                  const SizedBox(width: AppSpacing.s),
+                  Text(formatUsd(ret.refundAmount), style: const TextStyle(fontWeight: FontWeight.w700)),
+                ]),
+              ),
+            ),
+        ]),
+      );
+
+  Widget _refunds() => AppCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SectionTitle('Refunds'),
+          for (final ref in o.refunds)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: InkWell(
+                onTap: () async {
+                  await context.push('/more/refunds/${ref.id}');
+                  _refresh();
+                },
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      StatusBadge(label: statusLabel(ref.status), tone: refundTone(ref.status)),
+                      if (ref.note != null) Text(ref.note!),
+                      Text(formatDate(ref.createdAt), style: const TextStyle(color: AppTheme.neutral, fontSize: 12)),
+                    ]),
+                  ),
+                  Text(formatUsd(ref.amount ?? ref.expectedAmount), style: const TextStyle(fontWeight: FontWeight.w700)),
+                ]),
+              ),
+            ),
+        ]),
+      );
+
+  Widget _claims() => AppCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SectionTitle('Paid requests'),
+          for (final c in o.claims)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text(formatUsd(c.amount), style: const TextStyle(fontWeight: FontWeight.w700))),
+                  StatusBadge(label: c.status[0].toUpperCase() + c.status.substring(1), tone: claimTone(c.status)),
+                ]),
+                if (c.transactionId != null) Text('Transaction: ${c.transactionId}', style: const TextStyle(fontSize: 13)),
+                if (c.method != null) Text('Method: ${c.method}', style: const TextStyle(fontSize: 13)),
+                if (c.senderNumber != null) Text('From: ${c.senderNumber}', style: const TextStyle(fontSize: 13)),
+                if (c.note != null) Text(c.note!, style: const TextStyle(fontStyle: FontStyle.italic)),
+                if (c.decisionNote != null) Text('Decision: ${c.decisionNote}', style: const TextStyle(color: AppTheme.neutral)),
+                Text(formatDateTime(c.createdAt), style: const TextStyle(color: AppTheme.neutral, fontSize: 12)),
+                if (c.attachments.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: AttachmentStrip(c.attachments)),
+                if (c.pending) ...[
+                  const SizedBox(height: AppSpacing.s),
+                  Row(children: [
+                    Expanded(child: OutlinedButton(onPressed: () => _rejectClaim(c), style: OutlinedButton.styleFrom(foregroundColor: AppTheme.danger), child: const Text('Reject'))),
+                    const SizedBox(width: AppSpacing.s),
+                    Expanded(child: FilledButton(onPressed: () => _confirmClaim(c), style: FilledButton.styleFrom(minimumSize: const Size(0, 48)), child: const Text('Confirm'))),
+                  ]),
+                ],
               ]),
             ),
         ]),

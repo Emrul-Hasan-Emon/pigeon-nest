@@ -1,5 +1,6 @@
 import '../../../shared/format/text.dart';
 import '../../../shared/models/attachment.dart';
+import '../../returns/data/return_models.dart' show RefundRecord;
 double _d(Object? v) => (v as num?)?.toDouble() ?? 0;
 int _i(Object? v) => (v as num?)?.toInt() ?? 0;
 String? _s(Object? v) => (v is String && v.isNotEmpty) ? v : null;
@@ -151,6 +152,46 @@ class PayTo {
   final String? accountName, accountNumber;
 }
 
+/// A return filed against this order (summary only — open it for the rest).
+class OrderReturnRef {
+  OrderReturnRef(Map<String, dynamic> j)
+      : id = _i(j['id']),
+        returnNumber = j['returnNumber'] as String? ?? '',
+        status = j['status'] as String? ?? '',
+        scope = j['scope'] as String? ?? '',
+        refundAmount = _d(j['refundAmount']),
+        itemCount = (j['orderItemIds'] as List?)?.length ?? 0,
+        createdAt = _t(j['createdAt']);
+  final int id, itemCount;
+  final String returnNumber, status, scope;
+  final double refundAmount;
+  final DateTime createdAt;
+  bool get fullOrder => scope == 'full_order';
+}
+
+/// An "I have paid" message tied to this order (summary only — decide it here).
+class OrderClaimRef {
+  OrderClaimRef(Map<String, dynamic> j)
+      : id = _i(j['id']),
+        amount = _d(j['amount']),
+        transactionId = _s(j['transactionId']),
+        method = _s(j['method']),
+        senderNumber = _s(j['senderNumber']),
+        paidOn = _s(j['paidOn']),
+        note = _s(j['note']),
+        status = j['status'] as String? ?? '',
+        decisionNote = _s(j['decisionNote']),
+        createdAt = _t(j['createdAt']),
+        attachments = Attachment.list(j['attachments']);
+  final int id;
+  final double amount;
+  final String? transactionId, method, senderNumber, paidOn, note, decisionNote;
+  final String status;
+  final DateTime createdAt;
+  final List<Attachment> attachments;
+  bool get pending => status == 'pending';
+}
+
 class OrderDetail {
   OrderDetail(Map<String, dynamic> j)
       : row = OrderRow(j),
@@ -173,6 +214,9 @@ class OrderDetail {
             HistoryLine(statusLabel(h['status'] as String? ?? ''), _s(h['note']), _s(_m(h['by'])['name']), _t(h['createdAt'])),
         ],
         payTo = [for (final p in _l(j['payTo'])) PayTo(p)],
+        returns = [for (final r in _l(j['returns'])) OrderReturnRef(r)],
+        refunds = [for (final r in _l(j['refunds'])) RefundRecord(r)],
+        claims = [for (final c in _l(j['paymentClaims'])) OrderClaimRef(c)],
         customerNote = _s(j['note']);
 
   final OrderRow row;
@@ -185,6 +229,9 @@ class OrderDetail {
   final List<OrderUpdate> updates;
   final List<HistoryLine> history;
   final List<PayTo> payTo;
+  final List<OrderReturnRef> returns;
+  final List<RefundRecord> refunds;
+  final List<OrderClaimRef> claims;
 
   bool get canRecordPayment => row.status != 'cancelled' && balanceDue > 0;
 
