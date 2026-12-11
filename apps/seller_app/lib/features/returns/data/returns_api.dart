@@ -18,12 +18,13 @@ class ReturnsApi {
   final Ref _ref;
   ApiClient get _api => _ref.read(apiClientProvider);
 
-  PageFetcher<ReturnRow> returnsFetcher({String? status, String search = ''}) => (page) async {
+  PageFetcher<ReturnRow> returnsFetcher({String? status, String search = '', String? scope}) => (page) async {
         final json = await _api.get<Map<String, dynamic>>('/returns', query: {
           'page': page,
           'pageSize': 20,
           'status': ?status,
           if (search.trim().isNotEmpty) 'search': search.trim(),
+          'scope': ?scope,
         });
         return _page(json, (r) => ReturnRow(r));
       };

@@ -30,6 +30,7 @@ class ReturnsScreen extends ConsumerStatefulWidget {
 
 class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
   String? _status;
+  String? _scope;
   String _search = '';
   int _version = 0;
   Timer? _debounce;
@@ -69,10 +70,17 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                 Padding(padding: const EdgeInsets.only(right: AppSpacing.s), child: ChoiceChip(label: Text(label), selected: _status == value, onSelected: (_) => setState(() => _status = value))),
             ]),
           ),
+          SizedBox(
+            height: 44,
+            child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m), children: [
+              for (final (label, value) in const [('All kinds', null), ('Whole order', 'full_order'), ('Items', 'items')])
+                Padding(padding: const EdgeInsets.only(right: AppSpacing.s), child: ChoiceChip(label: Text(label), selected: _scope == value, onSelected: (_) => setState(() => _scope = value))),
+            ]),
+          ),
           Expanded(
             child: PagedList<ReturnRow>(
-              fetch: ref.read(returnsApiProvider).returnsFetcher(status: _status, search: _search),
-              reloadKey: '$_status|$_search|$_version',
+              fetch: ref.read(returnsApiProvider).returnsFetcher(status: _status, search: _search, scope: _scope),
+              reloadKey: '$_status|$_scope|$_search|$_version',
               emptyText: 'No returns.',
               emptyIcon: Icons.assignment_return_outlined,
               itemBuilder: (context, r) => AppCard(
