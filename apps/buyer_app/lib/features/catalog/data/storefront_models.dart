@@ -363,13 +363,18 @@ extension _FirstOrNull<T> on Iterable<T> {
 }
 
 class ProductMedia {
-  ProductMedia({required this.id, required this.url, required this.isPrimary});
+  ProductMedia({required this.id, required this.url, required this.isPrimary, this.isVideo = false});
   final int id;
   final String url;
   final bool isPrimary;
+  final bool isVideo;
 
-  factory ProductMedia.fromJson(Map<String, dynamic> json) =>
-      ProductMedia(id: json['id'] as int, url: _media(json['url'] as String) ?? json['url'] as String, isPrimary: json['isPrimary'] as bool? ?? false);
+  factory ProductMedia.fromJson(Map<String, dynamic> json) => ProductMedia(
+        id: json['id'] as int,
+        url: _media(json['url'] as String) ?? json['url'] as String,
+        isPrimary: json['isPrimary'] as bool? ?? false,
+        isVideo: json['type'] == 'video',
+      );
 }
 
 class ProductDetail {

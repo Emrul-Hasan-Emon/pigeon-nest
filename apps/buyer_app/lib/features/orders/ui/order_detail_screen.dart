@@ -10,11 +10,13 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/format/date_format.dart';
 import '../../../shared/format/money.dart';
 import '../../../shared/format/text.dart';
+import '../../../shared/media/document_picker_helper.dart';
 import '../../../shared/media/image_picker_helper.dart';
 import '../../../shared/media/upload_limits.dart';
 import '../../../shared/widgets/catalogue_plate.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
+import '../../../shared/widgets/local_file_thumb.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/status_badge.dart';
 import 'order_money_sections.dart';
@@ -219,6 +221,8 @@ class _PaymentClaimSheet extends ConsumerStatefulWidget {
 }
 
 class _PaymentClaimSheetState extends ConsumerState<_PaymentClaimSheet> {
+  static const _maxFiles = 5;
+
   final _form = GlobalKey<FormState>();
   final _amount = TextEditingController();
   final _transactionId = TextEditingController();
@@ -235,21 +239,60 @@ class _PaymentClaimSheetState extends ConsumerState<_PaymentClaimSheet> {
     _amount.text = widget.order.balanceDue.toStringAsFixed(2);
   }
 
-  Future<void> _addPhoto() async {
-    final file = await ImagePickerHelper.pickFromGallery();
-    if (file == null) return;
-    final maxBytes = (await UploadLimitsService.fetch()).forKind('image');
-    final size = await File(file.path).length();
-    if (size > maxBytes) {
-      setState(() => _error = oversizeMessage(file.name, size, maxBytes));
+  Future<void> _addPhotos() async {
+    if (_files.length >= _maxFiles) {
+      setState(() => _error = 'You can attach at most $_maxFiles files.');
       return;
     }
-    setState(() => _files.add(file));
+    final picked = await ImagePickerHelper.pickMultipleFromGallery();
+    if (picked.isEmpty) return;
+    final maxBytes = (await UploadLimitsService.fetch()).forKind('image');
+    final room = _maxFiles - _files.length;
+    final kept = <XFile>[];
+    final rejected = <String>[];
+    for (final file in picked) {
+      if (kept.length >= room) break;
+      final size = await File(file.path).length();
+      if (size > maxBytes) {
+        rejected.add(oversizeMessage(file.name, size, maxBytes));
+      } else {
+        kept.add(file);
+      }
+    }
+    final dropped = picked.length > room ? picked.length - room : 0;
+    setState(() {
+      _files.addAll(kept);
+      _error = rejected.isNotEmpty
+          ? rejected.first
+          : dropped > 0
+              ? 'You can attach at most $_maxFiles files. $dropped file${dropped == 1 ? '' : 's'} not added.'
+              : null;
+    });
   }
+
+  Future<void> _addDocument() async {
+    if (_files.length >= _maxFiles) {
+      setState(() => _error = 'You can attach at most $_maxFiles files.');
+      return;
+    }
+    final (picked, error) = await DocumentPickerHelper.pickDocumentsChecked();
+    if (picked.isEmpty) {
+      if (error != null) setState(() => _error = error);
+      return;
+    }
+    final room = _maxFiles - _files.length;
+    final dropped = picked.length > room ? picked.length - room : 0;
+    setState(() {
+      _files.addAll(picked.take(room));
+      _error = error ?? (dropped > 0 ? 'You can attach at most $_maxFiles files. $dropped file${dropped == 1 ? '' : 's'} not added.' : null);
+    });
+  }
+
+  void _removeFile(int index) => setState(() => _files.removeAt(index));
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate() || _files.isEmpty) {
-      setState(() => _error = _files.isEmpty ? 'Add at least one photo of the payment.' : null);
+      setState(() => _error = _files.isEmpty ? 'Add at least one photo or PDF of the payment.' : null);
       return;
     }
     setState(() {
@@ -306,11 +349,30 @@ class _PaymentClaimSheetState extends ConsumerState<_PaymentClaimSheet> {
             const SizedBox(height: AppSpacing.m),
             TextFormField(controller: _note, decoration: const InputDecoration(labelText: 'Note (optional)'), maxLines: 2),
             const SizedBox(height: AppSpacing.m),
+            Text('Proof of payment (up to $_maxFiles images or PDFs)', style: Theme.of(context).textTheme.labelMedium),
+            const SizedBox(height: AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.s,
+              runSpacing: AppSpacing.s,
               children: [
-                for (final f in _files) SizedBox(width: 56, height: 56, child: CataloguePlate(child: Image.file(File(f.path)))),
-                OutlinedButton.icon(onPressed: _addPhoto, icon: const Icon(Icons.add_a_photo_outlined), label: const Text('Add proof')),
+                for (var i = 0; i < _files.length; i++)
+                  Stack(
+                    children: [
+                      LocalFileThumb(_files[i]),
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        child: InkWell(
+                          onTap: () => _removeFile(i),
+                          child: const CircleAvatar(radius: 10, backgroundColor: Colors.black54, child: Icon(Icons.close, size: 12, color: Colors.white)),
+                        ),
+                      ),
+                    ],
+                  ),
+                if (_files.length < _maxFiles) ...[
+                  OutlinedButton.icon(onPressed: _addPhotos, icon: const Icon(Icons.add_a_photo_outlined), label: const Text('Add photo')),
+                  OutlinedButton.icon(onPressed: _addDocument, icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('Add PDF')),
+                ],
               ],
             ),
             if (_error != null) ...[

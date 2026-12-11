@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/format/money.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/open_web.dart';
+import '../../cart/data/cart_models.dart';
+import '../../cart/state/carts_controller.dart';
 import '../../catalog/data/storefront_api.dart';
 import '../../catalog/data/storefront_models.dart';
 import '../../catalog/ui/product_list_screen.dart';
@@ -37,7 +40,13 @@ class SellerDetailScreen extends ConsumerWidget {
         data: (seller) => ProductListScreen(
           query: ProductQuery(sellerId: seller.id),
           emptyText: 'This seller has no birds listed yet.',
-          header: _Header(seller: seller),
+          header: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Header(seller: seller),
+              _SellerCartPanel(sellerId: seller.id, sellerName: seller.name),
+            ],
+          ),
         ),
       ),
     );
@@ -87,6 +96,55 @@ class _Header extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Shown only when the buyer already has items from this seller in cart:
+/// a quick "your cart with {seller}" summary with a link to the Cart tab.
+class _SellerCartPanel extends ConsumerWidget {
+  const _SellerCartPanel({required this.sellerId, required this.sellerName});
+  final int sellerId;
+  final String sellerName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final carts = ref.watch(cartsProvider).asData?.value ?? const <Cart>[];
+    Cart? cart;
+    for (final c in carts) {
+      if (c.sellerId == sellerId) {
+        cart = c;
+        break;
+      }
+    }
+    if (cart == null || cart.lines.isEmpty) return const SizedBox.shrink();
+    final itemCount = cart.totals.itemCount;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.m, 0, AppSpacing.m, AppSpacing.m),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.m),
+          child: Row(
+            children: [
+              const Icon(Icons.shopping_bag_outlined, color: AppTheme.teal),
+              const SizedBox(width: AppSpacing.s),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Your cart with $sellerName', style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(
+                      '$itemCount ${itemCount == 1 ? 'item' : 'items'} · ${formatUsd(cart.totals.payableTotal)}',
+                      style: const TextStyle(color: AppTheme.slate, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(onPressed: () => context.go('/?tab=2'), child: const Text('View cart')),
+            ],
+          ),
+        ),
       ),
     );
   }

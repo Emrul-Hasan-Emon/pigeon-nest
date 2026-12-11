@@ -2,7 +2,7 @@
 
 Tracks what the Next.js buyer-facing web app (`apps/client/app/(store)`) and the
 Flutter buyer app (`apps/buyer_app`) each support, so a future check only needs to
-update rows, not rediscover the whole picture. Last verified: 2026-12-10.
+update rows, not rediscover the whole picture. Last verified: 2026-12-11.
 
 Status key: ✅ both · ⚠️ partial/different presentation · ❌ gap (missing on one side)
 
@@ -13,7 +13,7 @@ Status key: ✅ both · ⚠️ partial/different presentation · ❌ gap (missin
 | Product listing, search, sort, price range, breed/bloodline/vaccinated filters | ✅ | ✅ | ✅ | |
 | Category & collection browsing | ✅ | ✅ | ✅ | |
 | Product detail page | ✅ | ✅ | ✅ | |
-| Product gallery: video playback | ✅ | ❌ | ❌ | `ProductMedia` model in the app has no `type` field at all — video gallery items would render as a broken image. Web: `apps/client/components/store/product-detail.tsx`. App: `apps/buyer_app/lib/features/catalog/data/storefront_models.dart`, `product_detail_screen.dart` |
+| Product gallery: video playback | ✅ | ✅ | ✅ | App now parses `media[].type` (`image`/`video`) and plays video items with `video_player`; thumbnail strip shows a play-icon tile for video. |
 
 ## Cart & checkout
 
@@ -21,8 +21,8 @@ Status key: ✅ both · ⚠️ partial/different presentation · ❌ gap (missin
 |---|---|---|---|---|
 | Add to cart, multi-seller cart, qty update | ✅ | ✅ | ✅ | |
 | Checkout (recipient, address, delivery type, gateway, note) | ✅ | ✅ | ✅ | Field-for-field match |
-| Quick "cart with this seller" panel on the seller's page | ✅ | ❌ | ❌ | App's seller detail screen has no cart affordance at all — buyer must leave the page and use the Cart tab. Web: `seller-cart-panel.tsx` |
-| Payment claim ("I have paid") — proof upload | ✅ (images + PDF, up to 5 files) | ⚠️ (images only, one at a time) | ❌ | App's claim sheet has no document/PDF support |
+| Quick "cart with this seller" panel on the seller's page | ✅ | ✅ | ✅ | App's seller detail screen now shows a "Your cart with {seller}" card (item count + subtotal + "View cart") when the buyer has items from that seller, matching web's placement. |
+| Payment claim ("I have paid") — proof upload | ✅ (images + PDF, up to 5 files) | ✅ (images + PDF, up to 5 files) | ✅ | App's claim sheet now supports multi-file pick (images + PDF) capped at 5, with per-file remove, matching the server's `files` limit (5, enforced server-side regardless of client). |
 
 ## Order management
 
@@ -37,7 +37,7 @@ Status key: ✅ both · ⚠️ partial/different presentation · ❌ gap (missin
 | Feature | Web | App | Status | Notes |
 |---|---|---|---|---|
 | Request return (full order or items, reason, evidence photos) | ✅ | ✅ | ✅ | |
-| Evidence photo cap | 10 files | 5 files | ⚠️ | Worth aligning — minor, not a missing feature |
+| Evidence photo cap | 10 files | 10 files | ✅ | App's cap raised from 5 to 10 to match the server's `MAX_ATTACHMENTS`. |
 | Return status tracking | ✅ | ✅ | ✅ | |
 
 ## Reviews
@@ -45,7 +45,7 @@ Status key: ✅ both · ⚠️ partial/different presentation · ❌ gap (missin
 | Feature | Web | App | Status | Notes |
 |---|---|---|---|---|
 | Write review (rating, title, comment, up to 5 photos) | ✅ | ✅ | ✅ | Photo-only on both — neither side supports video reviews |
-| Edit review: remove a previously uploaded photo | ✅ | ❌ | ❌ | App can only add new photos when editing, no remove control |
+| Edit review: remove a previously uploaded photo | ✅ | ✅ | ✅ | App now has a remove (×) control per existing photo; kept-photo ids are tracked and dropped ids sent as `removeImageIds` on the update PATCH, matching the server's expected shape. |
 | View seller/product reviews | ✅ | ✅ | ✅ | |
 
 ## Profile, account, auth
@@ -68,7 +68,7 @@ Status key: ✅ both · ⚠️ partial/different presentation · ❌ gap (missin
 | Feature | Web | App | Status | Notes |
 |---|---|---|---|---|
 | Ask a question, view answers | ✅ | ✅ | ✅ | |
-| Pagination ("load more" past the first page) | ✅ | ❌ | ❌ | App only ever fetches page 1, no load-more |
+| Pagination ("load more" past the first page) | ✅ | ✅ | ✅ | App now uses the shared `PageListController` pattern with a "Load more questions" button, matching the server's page-number pagination contract. |
 
 ## Wishlist
 
@@ -81,7 +81,7 @@ Status key: ✅ both · ⚠️ partial/different presentation · ❌ gap (missin
 | Feature | Web | App | Status | Notes |
 |---|---|---|---|---|
 | Seller list, seller detail with filtered products, seller reviews | ✅ | ✅ | ✅ | |
-| Quick cart panel on seller page | ✅ | ❌ | ❌ | Same gap as listed under Cart & checkout |
+| Quick cart panel on seller page | ✅ | ✅ | ✅ | See Cart & checkout row above |
 
 ## Notifications / push / search history
 
@@ -89,14 +89,11 @@ Status key: ✅ both · ⚠️ partial/different presentation · ❌ gap (missin
 |---|---|---|---|---|
 | In-app notifications, push, search history | ❌ | ❌ | — | Absent on both sides, not a gap |
 
-## Open gaps (app behind web) — in priority order
+## Open gaps (app behind web)
 
-1. **Product video gallery** — app can't play product videos at all (model doesn't parse media type).
-2. **Payment claim proof** — app has no PDF/document upload for "I have paid" proof, photos only.
-3. **Seller-page quick cart panel** — app has no equivalent, adds an extra navigation step.
-4. **Review photo removal while editing** — app can't remove a previously uploaded review photo.
-5. **Product Q&A pagination** — app shows only the first page of questions.
-6. **Return evidence photo cap** — app allows 5 vs. web's 10 (minor).
+None known. The six gaps found in the 2026-12-10 audit (product video gallery,
+payment-claim PDF upload, seller-page quick cart panel, review photo removal,
+product Q&A pagination, return evidence photo cap) were all fixed on 2026-12-11.
 
 No app-only features were found — every app screen has a matching web counterpart.
 

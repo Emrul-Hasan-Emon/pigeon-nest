@@ -5,15 +5,40 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/format/date_format.dart';
+import '../../../shared/paging/page_list_controller.dart';
 import '../data/question_api.dart';
+import '../data/question_models.dart';
 
-final productQuestionsProvider = FutureProvider.autoDispose.family<QuestionPage, int>((ref, productId) => ref.read(questionApiProvider).forProduct(productId, 1));
-
-/// Dropped into a product's detail page: questions already asked, and a way
-/// to ask a new one (sign-in required).
-class QuestionsSection extends ConsumerWidget {
+/// Dropped into a product's detail page: questions already asked, with a
+/// "Load more" button past the first page, and a way to ask a new one
+/// (sign-in required).
+class QuestionsSection extends ConsumerStatefulWidget {
   const QuestionsSection({super.key, required this.productId});
   final int productId;
+
+  @override
+  ConsumerState<QuestionsSection> createState() => _QuestionsSectionState();
+}
+
+class _QuestionsSectionState extends ConsumerState<QuestionsSection> {
+  late PageListController<PublicQuestion> _list;
+
+  @override
+  void initState() {
+    super.initState();
+    _list = _newController()..loadFirst();
+  }
+
+  PageListController<PublicQuestion> _newController() => PageListController<PublicQuestion>((page) async {
+        final result = await ref.read(questionApiProvider).forProduct(widget.productId, page);
+        return PagedResult(items: result.results, page: result.page, totalPages: result.totalPages);
+      });
+
+  @override
+  void dispose() {
+    _list.dispose();
+    super.dispose();
+  }
 
   Future<void> _ask(BuildContext context, WidgetRef ref) async {
     if (ref.read(authProvider).status != AuthStatus.signedIn) {
@@ -33,13 +58,13 @@ class QuestionsSection extends ConsumerWidget {
       ),
     );
     if (question == null || question.trim().length < 10) return;
-    await ref.read(questionApiProvider).ask(productId, question.trim());
-    ref.invalidate(productQuestionsProvider(productId));
+    await ref.read(questionApiProvider).ask(widget.productId, question.trim());
+    _list.dispose();
+    setState(() => _list = _newController()..loadFirst());
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(productQuestionsProvider(productId));
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -49,14 +74,19 @@ class QuestionsSection extends ConsumerWidget {
             TextButton(onPressed: () => _ask(context, ref), child: const Text('Ask a question')),
           ],
         ),
-        async.when(
-          loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.m), child: Center(child: CircularProgressIndicator())),
-          error: (e, _) => const SizedBox.shrink(),
-          data: (page) {
-            if (page.results.isEmpty) return const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.s), child: Text('No questions yet.', style: TextStyle(color: AppTheme.slate)));
+        ListenableBuilder(
+          listenable: _list,
+          builder: (context, _) {
+            if (_list.loading && _list.items.isEmpty) {
+              return const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.m), child: Center(child: CircularProgressIndicator()));
+            }
+            if (_list.error != null && _list.items.isEmpty) return const SizedBox.shrink();
+            if (_list.items.isEmpty) {
+              return const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.s), child: Text('No questions yet.', style: TextStyle(color: AppTheme.slate)));
+            }
             return Column(
               children: [
-                for (final q in page.results)
+                for (final q in _list.items)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.m),
                     child: Column(
@@ -70,6 +100,15 @@ class QuestionsSection extends ConsumerWidget {
                             child: Row(children: [const Icon(Icons.subdirectory_arrow_right, size: 14, color: AppTheme.teal), const SizedBox(width: 4), Expanded(child: Text(q.answer!))]),
                           ),
                       ],
+                    ),
+                  ),
+                if (_list.hasMore)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.m),
+                    child: Center(
+                      child: _list.loadingMore
+                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          : OutlinedButton(onPressed: _list.loadMore, child: const Text('Load more questions')),
                     ),
                   ),
               ],

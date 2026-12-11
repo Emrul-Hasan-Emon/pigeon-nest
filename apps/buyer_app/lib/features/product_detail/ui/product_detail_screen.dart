@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/theme/app_theme.dart';
@@ -137,7 +138,7 @@ class _DetailState extends ConsumerState<_Detail> {
           aspectRatio: 1,
           child: media.isEmpty
               ? Container(color: AppTheme.dove, child: const Icon(Icons.image_outlined, size: 48, color: AppTheme.slate))
-              : PageView(controller: _gallery, children: [for (final m in media) Image.network(m.url, fit: BoxFit.cover)]),
+              : PageView(controller: _gallery, children: [for (final m in media) m.isVideo ? _GalleryVideo(url: m.url) : Image.network(m.url, fit: BoxFit.cover)]),
         ),
         if (media.length > 1)
           Padding(
@@ -150,7 +151,14 @@ class _DetailState extends ConsumerState<_Detail> {
                 separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.s),
                 itemBuilder: (_, i) => GestureDetector(
                   onTap: () => _gallery.jumpToPage(i),
-                  child: SizedBox(width: 56, child: CataloguePlate(child: Image.network(media[i].url, fit: BoxFit.cover))),
+                  child: SizedBox(
+                    width: 56,
+                    child: CataloguePlate(
+                      child: media[i].isVideo
+                          ? Container(color: AppTheme.ink, alignment: Alignment.center, child: const Icon(Icons.play_arrow, color: Colors.white, size: 20))
+                          : Image.network(media[i].url, fit: BoxFit.cover),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -299,4 +307,64 @@ class _DetailState extends ConsumerState<_Detail> {
 
 extension _FirstOrNull<T> on Iterable<T> {
   T? get firstOrNull => isEmpty ? null : first;
+}
+
+/// Minimal tap-to-play video tile for the product gallery: a play/pause
+/// button over the first frame, matching the app's dark-plate placeholder
+/// style for media that isn't ready yet.
+class _GalleryVideo extends StatefulWidget {
+  const _GalleryVideo({required this.url});
+  final String url;
+
+  @override
+  State<_GalleryVideo> createState() => _GalleryVideoState();
+}
+
+class _GalleryVideoState extends State<_GalleryVideo> {
+  late final VideoPlayerController _controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+  late final Future<void> _init = _controller.initialize();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _togglePlay() {
+    setState(() => _controller.value.isPlaying ? _controller.pause() : _controller.play());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: _init,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return Container(color: AppTheme.ink, alignment: Alignment.center, child: const CircularProgressIndicator(color: Colors.white));
+        }
+        return GestureDetector(
+          onTap: _togglePlay,
+          child: Stack(
+            alignment: Alignment.center,
+            fit: StackFit.expand,
+            children: [
+              FittedBox(fit: BoxFit.cover, child: SizedBox(width: _controller.value.size.width, height: _controller.value.size.height, child: VideoPlayer(_controller))),
+              ValueListenableBuilder<VideoPlayerValue>(
+                valueListenable: _controller,
+                builder: (context, value, _) => AnimatedOpacity(
+                  opacity: value.isPlaying ? 0 : 1,
+                  duration: const Duration(milliseconds: 150),
+                  child: Container(
+                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), shape: BoxShape.circle),
+                    padding: const EdgeInsets.all(12),
+                    child: const Icon(Icons.play_arrow, color: Colors.white, size: 36),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

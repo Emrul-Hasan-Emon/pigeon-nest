@@ -64,9 +64,10 @@ class ReviewApi {
     await _client.post<Object?>('/review', body: body);
   }
 
-  Future<void> update(int id, {int? rating, String? title, String? comment, List<XFile> images = const []}) async {
+  Future<void> update(int id, {int? rating, String? title, String? comment, List<int> removeImageIds = const [], List<XFile> images = const []}) async {
+    final removeIds = removeImageIds.isEmpty ? null : removeImageIds.join(',');
     final body = await buildMultipart(
-      fields: {'rating': ?rating, 'title': ?title, 'comment': ?comment},
+      fields: {'rating': ?rating, 'title': ?title, 'comment': ?comment, 'removeImageIds': ?removeIds},
       multiFiles: images.isEmpty ? {} : {'images': images},
     );
     await _client.patch<Object?>('/review/$id', body: body);

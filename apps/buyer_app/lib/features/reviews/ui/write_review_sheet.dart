@@ -27,12 +27,15 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
   late int _rating = widget.existing?.rating ?? 5;
   late final _title = TextEditingController(text: widget.existing?.title ?? '');
   late final _comment = TextEditingController(text: widget.existing?.comment ?? '');
+  late final _keepImages = List<ReviewImage>.from(widget.existing?.images ?? const []);
   final _newImages = <XFile>[];
   bool _busy = false;
   String? _error;
 
+  int get _photoRoom => 5 - _keepImages.length - _newImages.length;
+
   Future<void> _addPhoto() async {
-    final files = await ImagePickerHelper.pickMultipleFromGallery(limit: 5 - _newImages.length);
+    final files = await ImagePickerHelper.pickMultipleFromGallery(limit: _photoRoom);
     if (files.isEmpty) return;
     final maxBytes = (await UploadLimitsService.fetch()).forKind('image');
     final accepted = <XFile>[];
@@ -58,7 +61,15 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
     });
     try {
       if (widget.existing != null) {
-        await ref.read(reviewApiProvider).update(widget.existing!.id, rating: _rating, title: _title.text, comment: _comment.text, images: _newImages);
+        final removedIds = widget.existing!.images.where((i) => !_keepImages.any((k) => k.id == i.id)).map((i) => i.id).toList();
+        await ref.read(reviewApiProvider).update(
+              widget.existing!.id,
+              rating: _rating,
+              title: _title.text,
+              comment: _comment.text,
+              removeImageIds: removedIds,
+              images: _newImages,
+            );
       } else {
         await ref.read(reviewApiProvider).create(orderItemId: widget.orderItemId!, rating: _rating, title: _title.text, comment: _comment.text, images: _newImages);
       }
@@ -103,11 +114,21 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
           const SizedBox(height: AppSpacing.m),
           Wrap(
             spacing: AppSpacing.s,
+            runSpacing: AppSpacing.s,
             children: [
-              if (widget.existing != null)
-                for (final img in widget.existing!.images) SizedBox(width: 56, height: 56, child: CataloguePlate(child: Image.network(img.url, fit: BoxFit.cover))),
-              for (final f in _newImages) SizedBox(width: 56, height: 56, child: CataloguePlate(child: Image.file(File(f.path), fit: BoxFit.cover))),
-              if (_newImages.length < 5) OutlinedButton.icon(onPressed: _addPhoto, icon: const Icon(Icons.add_a_photo_outlined), label: const Text('Add photos')),
+              for (final img in _keepImages)
+                _PhotoThumb(
+                  key: ValueKey(img.id),
+                  child: Image.network(img.url, fit: BoxFit.cover),
+                  onRemove: () => setState(() => _keepImages.removeWhere((k) => k.id == img.id)),
+                ),
+              for (final f in _newImages)
+                _PhotoThumb(
+                  key: ValueKey(f.path),
+                  child: Image.file(File(f.path), fit: BoxFit.cover),
+                  onRemove: () => setState(() => _newImages.remove(f)),
+                ),
+              if (_photoRoom > 0) OutlinedButton.icon(onPressed: _addPhoto, icon: const Icon(Icons.add_a_photo_outlined), label: const Text('Add photos')),
             ],
           ),
           if (_error != null) ...[
@@ -116,6 +137,40 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
           ],
           const SizedBox(height: AppSpacing.l),
           PrimaryButton(label: 'Submit', busy: _busy, onPressed: _submit),
+        ],
+      ),
+    );
+  }
+}
+
+/// A photo thumbnail (existing or newly picked) with an X button to drop it.
+class _PhotoThumb extends StatelessWidget {
+  const _PhotoThumb({super.key, required this.child, required this.onRemove});
+  final Widget child;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 56,
+      height: 56,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          SizedBox(width: 56, height: 56, child: CataloguePlate(child: child)),
+          Positioned(
+            right: -6,
+            top: -6,
+            child: GestureDetector(
+              onTap: onRemove,
+              child: Container(
+                width: 20,
+                height: 20,
+                decoration: const BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
+                child: const Icon(Icons.close, size: 14, color: Colors.white),
+              ),
+            ),
+          ),
         ],
       ),
     );

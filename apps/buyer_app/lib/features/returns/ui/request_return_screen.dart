@@ -29,6 +29,8 @@ class RequestReturnScreen extends ConsumerStatefulWidget {
 }
 
 class _RequestReturnScreenState extends ConsumerState<RequestReturnScreen> {
+  static const int maxPhotos = 10;
+
   bool _fullOrder = true;
   final _selectedItems = <int>{};
   String? _reasonCode;
@@ -38,7 +40,7 @@ class _RequestReturnScreenState extends ConsumerState<RequestReturnScreen> {
   String? _error;
 
   Future<void> _addPhoto() async {
-    final files = await ImagePickerHelper.pickMultipleFromGallery(limit: 5 - _files.length);
+    final files = await ImagePickerHelper.pickMultipleFromGallery(limit: maxPhotos - _files.length);
     if (files.isEmpty) return;
     final maxBytes = (await UploadLimitsService.fetch()).forKind('image');
     final accepted = <XFile>[];
@@ -142,7 +144,7 @@ class _RequestReturnScreenState extends ConsumerState<RequestReturnScreen> {
                 spacing: AppSpacing.s,
                 children: [
                   for (final f in _files) SizedBox(width: 56, height: 56, child: CataloguePlate(child: Image.file(File(f.path), fit: BoxFit.cover))),
-                  if (_files.length < 5) OutlinedButton.icon(onPressed: _addPhoto, icon: const Icon(Icons.add_a_photo_outlined), label: const Text('Add photos')),
+                  if (_files.length < maxPhotos) OutlinedButton.icon(onPressed: _addPhoto, icon: const Icon(Icons.add_a_photo_outlined), label: const Text('Add photos')),
                 ],
               ),
               if (_error != null) ...[
