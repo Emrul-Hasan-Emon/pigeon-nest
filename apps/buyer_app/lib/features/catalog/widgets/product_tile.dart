@@ -55,10 +55,17 @@ class ProductTile extends StatelessWidget {
                 Text(formatUsd(price), style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.ink)),
                 if (onSale) ...[
                   const SizedBox(width: 6),
-                  Text(formatUsd(product.price!), style: const TextStyle(decoration: TextDecoration.lineThrough, color: AppTheme.slate, fontSize: 12)),
+                  Flexible(
+                    child: Text(
+                      formatUsd(product.price!),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(decoration: TextDecoration.lineThrough, color: AppTheme.slate, fontSize: 12),
+                    ),
+                  ),
                 ],
                 if (onSale) ...[
-                  const Spacer(),
+                  const SizedBox(width: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(color: AppTheme.brass.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(4)),
