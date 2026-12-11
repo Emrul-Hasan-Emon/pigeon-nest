@@ -13,11 +13,18 @@ import { FileInfo } from '../types/file-info.type';
 export class S3StorageProvider implements StorageProvider {
   private readonly bucket: string;
   private readonly region: string;
+  private readonly endpoint: string;
+  private readonly publicUrl: string;
   private client: S3Client | undefined;
 
   constructor(private readonly configService: ConfigService) {
     this.bucket = this.configService.get<string>('AWS_S3_BUCKET_NAME', '');
-    this.region = this.configService.get<string>('AWS_REGION', '');
+    this.region = this.configService.get<string>('AWS_REGION', 'auto');
+    // Set for an S3-compatible provider (e.g. Cloudflare R2); left empty for real AWS S3.
+    this.endpoint = this.configService.get<string>('S3_ENDPOINT', '');
+    // Public base URL files are served from (R2.dev subdomain or a custom domain); falls
+    // back to the AWS virtual-hosted URL when unset.
+    this.publicUrl = this.configService.get<string>('S3_PUBLIC_URL', '');
   }
 
   // Built on first use, not in the constructor: this provider is always
@@ -25,7 +32,10 @@ export class S3StorageProvider implements StorageProvider {
   // region is empty — which it is until a bucket actually exists.
   private getClient(): S3Client {
     if (!this.client) {
-      this.client = new S3Client({ region: this.region });
+      this.client = new S3Client({
+        region: this.region,
+        ...(this.endpoint && { endpoint: this.endpoint, forcePathStyle: true }),
+      });
     }
     return this.client;
   }
@@ -46,7 +56,9 @@ export class S3StorageProvider implements StorageProvider {
 
     return {
       filePath,
-      fileUrl: `https://${this.bucket}.s3.${this.region}.amazonaws.com/${filePath}`,
+      fileUrl: this.publicUrl
+        ? `${this.publicUrl.replace(/\/+$/, '')}/${filePath}`
+        : `https://${this.bucket}.s3.${this.region}.amazonaws.com/${filePath}`,
       fileMimeType: file.mimetype,
     };
   }
