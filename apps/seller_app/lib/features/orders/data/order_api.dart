@@ -2,28 +2,67 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../../shared/format/date_format.dart';
 import '../../../shared/media/multipart_upload.dart';
 import '../../../shared/paging/cursor_list_controller.dart';
 import 'order_models.dart';
 
 /// What the order list can be narrowed by. Empty means "no filter".
 class OrderFilter {
-  const OrderFilter({this.status, this.paymentStatus, this.search = ''});
+  const OrderFilter({
+    this.status,
+    this.paymentStatus,
+    this.search = '',
+    this.gatewayId,
+    this.deliveryType,
+    this.countryCode,
+    this.minTotal,
+    this.maxTotal,
+    this.createdFrom,
+    this.createdTo,
+  });
   final String? status, paymentStatus;
   final String search;
+  final int? gatewayId;
+  final String? deliveryType, countryCode;
+  final double? minTotal, maxTotal;
+  final DateTime? createdFrom, createdTo;
 
-  bool get active => status != null || paymentStatus != null;
+  bool get moreActive =>
+      gatewayId != null ||
+      deliveryType != null ||
+      (countryCode != null && countryCode!.trim().isNotEmpty) ||
+      minTotal != null ||
+      maxTotal != null ||
+      createdFrom != null ||
+      createdTo != null;
+
+  bool get active => status != null || paymentStatus != null || moreActive;
 
   OrderFilter copyWith({String? status, String? paymentStatus, String? search, bool clearStatus = false, bool clearPayment = false}) => OrderFilter(
         status: clearStatus ? null : (status ?? this.status),
         paymentStatus: clearPayment ? null : (paymentStatus ?? this.paymentStatus),
         search: search ?? this.search,
+        gatewayId: gatewayId,
+        deliveryType: deliveryType,
+        countryCode: countryCode,
+        minTotal: minTotal,
+        maxTotal: maxTotal,
+        createdFrom: createdFrom,
+        createdTo: createdTo,
       );
 
   Map<String, dynamic> toQuery() => {
         'status': ?status,
         'paymentStatus': ?paymentStatus,
         if (search.trim().isNotEmpty) ..._searchQuery(search.trim()),
+        'gatewayId': ?gatewayId,
+        'deliveryType': ?deliveryType,
+        if (countryCode != null && countryCode!.trim().isNotEmpty) 'countryCode': countryCode!.trim().toUpperCase(),
+        'minTotal': ?minTotal,
+        'maxTotal': ?maxTotal,
+        if (createdFrom != null) 'createdFrom': isoDate(createdFrom!),
+        if (createdTo != null) 'createdTo': isoDate(createdTo!),
       };
 
   /// Something that looks like an order number searches by number, anything else by customer.

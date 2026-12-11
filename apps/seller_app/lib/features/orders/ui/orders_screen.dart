@@ -21,6 +21,8 @@ import '../data/order_api.dart';
 import 'order_ui.dart';
 import '../../../shared/widgets/image_thumb.dart';
 import '../../../shared/format/text.dart';
+import '../../../shared/widgets/date_field.dart';
+import '../../../shared/widgets/filter_sheet.dart';
 
 /// The Orders tab: search, filters, endless scrolling, and long-press to move many orders at once.
 class OrdersScreen extends ConsumerStatefulWidget {
@@ -37,6 +39,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   final _search = TextEditingController();
   Timer? _debounce;
   final _selected = <int>{};
+  List<Gateway> _gateways = [];
 
   @override
   void initState() {
@@ -45,6 +48,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     _scroll.addListener(() {
       if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) _list.loadMore();
     });
+    ref.read(orderRepositoryProvider).options().then((o) {
+      if (mounted) setState(() => _gateways = o.gateways);
+    }).catchError((_) {});
   }
 
   CursorListController<OrderRow> _newList() => CursorListController(ref.read(orderRepositoryProvider).listFetcher(_filter));
@@ -58,6 +64,85 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   void _apply(OrderFilter f) {
     _filter = f;
     _reload();
+  }
+
+  void _openMoreFilters() {
+    var draftGatewayId = _filter.gatewayId;
+    var draftDeliveryType = _filter.deliveryType;
+    var draftCountry = _filter.countryCode;
+    var draftMin = _filter.minTotal;
+    var draftMax = _filter.maxTotal;
+    var draftFrom = _filter.createdFrom;
+    var draftTo = _filter.createdTo;
+    final minController = TextEditingController(text: draftMin?.toString() ?? '');
+    final maxController = TextEditingController(text: draftMax?.toString() ?? '');
+    final countryController = TextEditingController(text: draftCountry ?? '');
+    showFilterSheet(
+      context,
+      title: 'More filters',
+      bodyBuilder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          DropdownButtonFormField<int?>(
+            initialValue: draftGatewayId,
+            decoration: const InputDecoration(labelText: 'Payment gateway'),
+            items: [
+              const DropdownMenuItem(value: null, child: Text('Any payment method')),
+              for (final g in _gateways) DropdownMenuItem(value: g.id, child: Text(g.name)),
+            ],
+            onChanged: (v) => setSheetState(() => draftGatewayId = v),
+          ),
+          const SizedBox(height: AppSpacing.m),
+          DropdownButtonFormField<String?>(
+            initialValue: draftDeliveryType,
+            decoration: const InputDecoration(labelText: 'Delivery type'),
+            items: [
+              const DropdownMenuItem(value: null, child: Text('Any delivery type')),
+              for (final t in const ['standard', 'express', 'pickup']) DropdownMenuItem(value: t, child: Text(t)),
+            ],
+            onChanged: (v) => setSheetState(() => draftDeliveryType = v),
+          ),
+          const SizedBox(height: AppSpacing.m),
+          TextField(
+            controller: countryController,
+            decoration: const InputDecoration(labelText: 'Country code (e.g. US)'),
+            maxLength: 2,
+            textCapitalization: TextCapitalization.characters,
+            onChanged: (v) => draftCountry = v,
+          ),
+          const SizedBox(height: AppSpacing.m),
+          TextField(
+            controller: minController,
+            decoration: const InputDecoration(labelText: 'Payable from'),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (v) => draftMin = double.tryParse(v),
+          ),
+          const SizedBox(height: AppSpacing.m),
+          TextField(
+            controller: maxController,
+            decoration: const InputDecoration(labelText: 'Payable up to'),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (v) => draftMax = double.tryParse(v),
+          ),
+          const SizedBox(height: AppSpacing.m),
+          DateField(label: 'Placed from', value: draftFrom, onChanged: (d) => setSheetState(() => draftFrom = d)),
+          const SizedBox(height: AppSpacing.m),
+          DateField(label: 'Placed to', value: draftTo, onChanged: (d) => setSheetState(() => draftTo = d)),
+        ]),
+      ),
+      onClear: () => _apply(OrderFilter(status: _filter.status, paymentStatus: _filter.paymentStatus, search: _filter.search)),
+      onApply: () => _apply(OrderFilter(
+        status: _filter.status,
+        paymentStatus: _filter.paymentStatus,
+        search: _filter.search,
+        gatewayId: draftGatewayId,
+        deliveryType: draftDeliveryType,
+        countryCode: draftCountry,
+        minTotal: draftMin,
+        maxTotal: draftMax,
+        createdFrom: draftFrom,
+        createdTo: draftTo,
+      )),
+    );
   }
 
   @override
@@ -162,28 +247,34 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.m, AppSpacing.m, AppSpacing.m, AppSpacing.s),
-          child: TextField(
-            controller: _search,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: 'Order number, name, phone or email',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _search.text.isEmpty
-                  ? null
-                  : IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        _search.clear();
-                        _apply(_filter.copyWith(search: ''));
-                      },
-                    ),
+          child: Row(children: [
+            Expanded(
+              child: TextField(
+                controller: _search,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: 'Order number, name, phone or email',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _search.text.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _search.clear();
+                            _apply(_filter.copyWith(search: ''));
+                          },
+                        ),
+                ),
+                onChanged: (v) {
+                  _debounce?.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 500), () => _apply(_filter.copyWith(search: v)));
+                  setState(() {});
+                },
+              ),
             ),
-            onChanged: (v) {
-              _debounce?.cancel();
-              _debounce = Timer(const Duration(milliseconds: 500), () => _apply(_filter.copyWith(search: v)));
-              setState(() {});
-            },
-          ),
+            const SizedBox(width: AppSpacing.s),
+            IconButton(onPressed: _openMoreFilters, icon: Icon(Icons.tune, color: _filter.moreActive ? AppTheme.ink : null)),
+          ]),
         ),
         SizedBox(
           height: 44,

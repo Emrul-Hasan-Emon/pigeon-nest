@@ -1,9 +1,69 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../../shared/format/date_format.dart';
 import '../../../shared/paging/cursor_list_controller.dart';
 import '../../../shared/paging/page_list_controller.dart';
 import 'payment_models.dart';
+
+/// What the payments list can be narrowed by. Empty means "no filter".
+class PaymentFilter {
+  const PaymentFilter({
+    this.status,
+    this.search = '',
+    this.gatewayId,
+    this.customerSearch,
+    this.transactionId,
+    this.minAmount,
+    this.maxAmount,
+    this.hasAttachments,
+    this.reversed,
+    this.createdFrom,
+    this.createdTo,
+    this.paidFrom,
+    this.paidTo,
+  });
+  final String? status;
+  final String search;
+  final int? gatewayId;
+  final String? customerSearch, transactionId;
+  final double? minAmount, maxAmount;
+  final bool? hasAttachments, reversed;
+  final DateTime? createdFrom, createdTo, paidFrom, paidTo;
+
+  bool get moreActive =>
+      gatewayId != null ||
+      (customerSearch != null && customerSearch!.trim().isNotEmpty) ||
+      (transactionId != null && transactionId!.trim().isNotEmpty) ||
+      minAmount != null ||
+      maxAmount != null ||
+      hasAttachments != null ||
+      reversed != null ||
+      createdFrom != null ||
+      createdTo != null ||
+      paidFrom != null ||
+      paidTo != null;
+
+  /// Identifies this exact combination, for use as a list's reload key.
+  String get cacheKey =>
+      [status, search, gatewayId, customerSearch, transactionId, minAmount, maxAmount, hasAttachments, reversed, createdFrom, createdTo, paidFrom, paidTo].join('|');
+
+  Map<String, dynamic> toQuery() => {
+        'status': ?status,
+        if (search.trim().isNotEmpty) 'orderNumber': search.trim(),
+        'gatewayId': ?gatewayId,
+        if (customerSearch != null && customerSearch!.trim().isNotEmpty) 'customerSearch': customerSearch!.trim(),
+        if (transactionId != null && transactionId!.trim().isNotEmpty) 'transactionId': transactionId!.trim(),
+        'minAmount': ?minAmount,
+        'maxAmount': ?maxAmount,
+        if (hasAttachments != null) 'hasAttachments': hasAttachments,
+        if (reversed != null) 'reversed': reversed,
+        if (createdFrom != null) 'createdFrom': isoDate(createdFrom!),
+        if (createdTo != null) 'createdTo': isoDate(createdTo!),
+        if (paidFrom != null) 'paidFrom': isoDate(paidFrom!),
+        if (paidTo != null) 'paidTo': isoDate(paidTo!),
+      };
+}
 
 final paymentsApiProvider = Provider<PaymentsApi>((ref) => PaymentsApi(ref));
 
@@ -16,13 +76,8 @@ class PaymentsApi {
   final Ref _ref;
   ApiClient get _api => _ref.read(apiClientProvider);
 
-  CursorFetcher<PaymentRow> listFetcher({String? status, String search = ''}) => (cursor) async {
-        final json = await _api.get<Map<String, dynamic>>('/order/payments', query: {
-          'limit': 20,
-          'status': ?status,
-          if (search.trim().isNotEmpty) 'orderNumber': search.trim(),
-          'cursor': ?cursor,
-        });
+  CursorFetcher<PaymentRow> listFetcher(PaymentFilter filter) => (cursor) async {
+        final json = await _api.get<Map<String, dynamic>>('/order/payments', query: {'limit': 20, ...filter.toQuery(), 'cursor': ?cursor});
         return CursorResult(
           items: [for (final r in (json['results'] as List)) PaymentRow(r as Map<String, dynamic>)],
           nextCursor: json['nextCursor']?.toString(),
