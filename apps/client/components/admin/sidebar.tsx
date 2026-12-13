@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bird, ChevronDown, CircleHelp, FileText, LayoutDashboard, LineChart, ListChecks, MailCheck, MessageCircleQuestion, Banknote, HandCoins, RotateCcw, ArrowRightLeft, Coins, Flag, Heart, Star, ClipboardCheck, ReceiptText, Wallet, ShoppingCart, ShoppingBag, CreditCard, Globe2, Settings2, History, Image as ImageIcon, LayoutTemplate, Layers, Rows3, Package, SlidersHorizontal, Store, Tags, Users } from 'lucide-react';
+import { Bird, ChevronDown, CircleHelp, FileText, LayoutDashboard, LineChart, ListChecks, MailCheck, MessageCircleQuestion, Banknote, HandCoins, RotateCcw, ArrowRightLeft, Coins, Flag, Heart, Star, ClipboardCheck, ReceiptText, Wallet, ShoppingCart, ShoppingBag, CreditCard, Globe2, Settings2, History, Image as ImageIcon, LayoutTemplate, Layers, Rows3, Package, SlidersHorizontal, Store, Tags, Users, ShieldCheck } from 'lucide-react';
 
 const NAV_GROUPS = [
   {
@@ -83,6 +83,10 @@ const NAV_GROUPS = [
       { href: '/admin/users', label: 'Users', icon: Users },
       { href: '/admin/users/status-history', label: 'Status history', icon: History },
     ],
+  },
+  {
+    label: 'Admins',
+    items: [{ href: '/admin/admins', label: 'Admins', icon: ShieldCheck }],
   },
 ];
 

@@ -151,6 +151,8 @@ export const ENDPOINTS = {
       reviews: (userId: Id) => `/review/users/${userId}`,
     },
     userStatusHistory: { list: '/user/status-history' },
+
+    admins: resource('/admins'),
   },
 
   // Seller-facing APIs (the seller's own portal).
