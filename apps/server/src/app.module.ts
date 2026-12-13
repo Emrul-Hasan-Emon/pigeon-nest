@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -28,6 +28,7 @@ import { PaymentClaimModule } from './payment-claim/payment-claim.module';
 import { QuestionModule } from './question/question.module';
 import { ReportModule } from './report/report.module';
 import { ReviewModule } from './review/review.module';
+import { RequestLoggingMiddleware } from './shared/middleware/request-logging.middleware';
 
 @Module({
   imports: [
@@ -74,4 +75,8 @@ import { ReviewModule } from './review/review.module';
     },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestLoggingMiddleware).forRoutes('*');
+  }
+}
