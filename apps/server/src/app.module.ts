@@ -28,6 +28,7 @@ import { PaymentClaimModule } from './payment-claim/payment-claim.module';
 import { QuestionModule } from './question/question.module';
 import { ReportModule } from './report/report.module';
 import { ReviewModule } from './review/review.module';
+import { AdminModule } from './admin/admin.module';
 import { RequestLoggingMiddleware } from './shared/middleware/request-logging.middleware';
 import { GlobalExceptionFilter } from './shared/filters/http-exception.filter';
 
@@ -66,6 +67,7 @@ import { GlobalExceptionFilter } from './shared/filters/http-exception.filter';
     QuestionModule,
     ReportModule,
     ReviewModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [
