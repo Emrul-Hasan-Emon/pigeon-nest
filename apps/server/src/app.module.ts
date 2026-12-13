@@ -1,5 +1,5 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -29,6 +29,7 @@ import { QuestionModule } from './question/question.module';
 import { ReportModule } from './report/report.module';
 import { ReviewModule } from './review/review.module';
 import { RequestLoggingMiddleware } from './shared/middleware/request-logging.middleware';
+import { GlobalExceptionFilter } from './shared/filters/http-exception.filter';
 
 @Module({
   imports: [
@@ -72,6 +73,10 @@ import { RequestLoggingMiddleware } from './shared/middleware/request-logging.mi
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: GlobalExceptionFilter,
     },
   ],
 })
